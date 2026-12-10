@@ -1,0 +1,9 @@
+/* Caratteri di Calice e Sapere (rivista illustrata), ospitati dall'app.
+   Gloock, Source Serif 4, Instrument Sans: licenza SIL Open Font License (vedi LICENSE-*.txt). */
+@font-face{font-family:"Gloock";font-style:normal;font-weight:400;font-display:swap;src:url(gloock-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:400;font-display:swap;src:url(source-serif-4-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-style:italic;font-weight:400;font-display:swap;src:url(source-serif-4-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:600;font-display:swap;src:url(source-serif-4-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400;font-display:swap;src:url(instrument-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:500 600;font-display:swap;src:url(instrument-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:700 800;font-display:swap;src:url(instrument-sans-latin-700-normal.woff2) format("woff2")}
