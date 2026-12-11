@@ -906,7 +906,7 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.85</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.86</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -1283,7 +1283,7 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.85</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.86</span></div>
 </footer>
 
 <script>
@@ -1404,6 +1404,12 @@ async function doRegister() {
     authToken = data.access_token; currentUser = data.user;
     localStorage.setItem('sb_token', authToken);
     await loadProfile(); return;
+  }
+  // Email già registrata: Supabase risponde "ok" ma non invia nulla
+  // (per non rivelare chi è iscritto). Lo si riconosce da identities vuoto.
+  const utente = data.user || data;
+  if (Array.isArray(utente.identities) && utente.identities.length === 0) {
+    return errore('Esiste già un account con questa email: accedi con la tua password.');
   }
   // Conferma email attiva: l'email è partita, l'account si attiva dal link
   mostraConferma(email);
