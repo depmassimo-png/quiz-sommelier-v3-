@@ -834,7 +834,7 @@ html .termine-glossario { color: inherit; font-weight: inherit; border-bottom: 0
 html .termine-glossario:hover { background: transparent; color: var(--rosso); }
 
 /* ── Accesso: illustrazione del sito e testata tipografica, come CantinApp ── */
-html #screen-login, html #screen-register { padding-top: 0 !important; }
+html #screen-login, html #screen-register, html #screen-conferma, html #screen-link { padding-top: 0 !important; }
 html .auth-wrap { max-width: 480px; gap: 1.4rem; }
 html .cs-illu { display: block; margin: 0 -20px; aspect-ratio: 16 / 9; background: var(--notte); overflow: hidden; }
 html .cs-illu img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
@@ -906,7 +906,7 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.84</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.85</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -956,12 +956,54 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
       <h2>Registrati</h2>
       <div class="field"><label>Username</label><input type="text" id="reg-username" placeholder="mario.rossi"></div>
       <div class="field"><label>Email</label><input type="email" id="reg-email" placeholder="la-tua@email.com"></div>
-      <div class="field"><label>Password</label><input type="password" id="reg-pwd" placeholder="min. 6 caratteri"></div>
+      <div class="field"><label>Password</label><input type="password" id="reg-pwd" placeholder="min. 6 caratteri" autocomplete="new-password"></div>
+      <div class="field"><label>Conferma password</label><input type="password" id="reg-pwd2" placeholder="ripeti la password" autocomplete="new-password"></div>
       <div class="field"><label>Codice classe</label><input type="text" id="reg-code" placeholder="SOMMELIER2026"></div>
       <div class="auth-err" id="reg-err"></div>
       <div class="auth-ok"  id="reg-ok"></div>
       <button class="btn-full" id="reg-btn" onclick="doRegister()">Registrati</button>
       <div class="auth-link">Hai già un account? <a onclick="showScreen('login')">Accedi</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- v2.84: dopo la registrazione, o se l'email non è ancora confermata -->
+<div id="screen-conferma" style="display:none; width:100%; padding-top:2rem;">
+  <div class="auth-wrap">
+    <picture class="cs-illu"><source srcset="immagini/quiz.avif" type="image/avif"><img src="immagini/quiz.jpg" alt="Illustrazione di Calice e Sapere: una scrivania di studio con libri, schede e un calice di rosso davanti a una finestra sulla vigna" width="1200" height="900"></picture>
+    <header class="auth-head">
+      <svg class="cs-glass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2A4.4 4.4 0 0 1 12 12.2a4.4 4.4 0 0 1-4.4-4L7 3z"/><path d="M7.4 6.5h9.2"/><path d="M12 12.2V20"/><path d="M8.5 20.5h7"/></svg>
+      <div class="cs-eyebrow"><a href="https://caliceesapere.it" target="_blank" rel="noopener">Calice e Sapere</a> · Allenamento all'esame</div>
+      <h1>Quiz Sommelier</h1>
+      <p>Manca solo un passaggio.</p>
+    </header>
+    <div class="auth-card">
+      <h2>Conferma la tua email</h2>
+      <p style="font-size:14px;line-height:1.6;margin:0">Ti abbiamo inviato un'email a <strong id="conferma-email"></strong>. Apri il link contenuto nel messaggio per attivare l'account, poi accedi.</p>
+      <p style="font-size:13px;line-height:1.6;color:var(--text-secondary);margin:0">Non la trovi? Controlla anche nella cartella Spam. Se ne chiedi un'altra, usa solo il link dell'<strong>ultima</strong> email: quelle precedenti non valgono più.</p>
+      <div class="auth-err" id="conferma-err"></div>
+      <div class="auth-ok"  id="conferma-ok"></div>
+      <button class="btn-full" id="btn-reinvia" onclick="reinviaConferma()">Invia di nuovo l'email</button>
+      <div class="auth-link"><a onclick="showScreen('login')">Torna all'accesso</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- v2.84: aperto dal link nell'email di conferma -->
+<div id="screen-link" style="display:none; width:100%; padding-top:2rem;">
+  <div class="auth-wrap">
+    <picture class="cs-illu"><source srcset="immagini/quiz.avif" type="image/avif"><img src="immagini/quiz.jpg" alt="Illustrazione di Calice e Sapere: una scrivania di studio con libri, schede e un calice di rosso davanti a una finestra sulla vigna" width="1200" height="900"></picture>
+    <header class="auth-head">
+      <svg class="cs-glass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2A4.4 4.4 0 0 1 12 12.2a4.4 4.4 0 0 1-4.4-4L7 3z"/><path d="M7.4 6.5h9.2"/><path d="M12 12.2V20"/><path d="M8.5 20.5h7"/></svg>
+      <div class="cs-eyebrow"><a href="https://caliceesapere.it" target="_blank" rel="noopener">Calice e Sapere</a> · Allenamento all'esame</div>
+      <h1>Quiz Sommelier</h1>
+      <p>Attiva il tuo account.</p>
+    </header>
+    <div class="auth-card">
+      <h2>Attiva il tuo account</h2>
+      <p style="font-size:14px;line-height:1.6;margin:0">Premi il pulsante per confermare il tuo indirizzo email ed entrare nel Quiz Sommelier.</p>
+      <div class="auth-err" id="link-err"></div>
+      <button class="btn-full" id="btn-conferma-email" onclick="confermaEmail()">Conferma la mia email</button>
     </div>
   </div>
 </div>
@@ -1241,7 +1283,7 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.84</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.85</span></div>
 </footer>
 
 <script>
@@ -1306,7 +1348,13 @@ async function doLogin() {
   const data = await res.json();
 
   if (data.error || !data.access_token) {
-    err.textContent = data.error_description || 'Email o password non corretti.';
+    if (data.error_code === 'email_not_confirmed' || /not confirmed/i.test(data.msg || data.error_description || '')) {
+      mostraConferma(email);
+      const ce = document.getElementById('conferma-err');
+      ce.textContent = "Devi prima confermare l'email: apri il link che ti abbiamo inviato.";
+      ce.style.display = 'block'; return;
+    }
+    err.textContent = 'Email o password non corretti.';
     err.style.display = 'block'; return;
   }
 
@@ -1315,42 +1363,127 @@ async function doLogin() {
   await loadProfile();
 }
 
+// Indirizzo della pagina, per il link di conferma nell'email
+function urlPagina() { return window.location.origin + window.location.pathname; }
+
 async function doRegister() {
   const username = document.getElementById('reg-username').value.trim();
   const email    = document.getElementById('reg-email').value.trim();
   const pwd      = document.getElementById('reg-pwd').value;
+  const pwd2     = document.getElementById('reg-pwd2').value;
   const code     = document.getElementById('reg-code').value.trim().toUpperCase();
   const err      = document.getElementById('reg-err');
   const ok       = document.getElementById('reg-ok');
   const btn      = document.getElementById('reg-btn');
   err.style.display = 'none'; ok.style.display = 'none';
+  const errore = t => { err.textContent = t; err.style.display = 'block'; };
 
-  if (!username || !email || !pwd || !code) {
-    err.textContent = 'Compila tutti i campi.'; err.style.display='block'; return;
-  }
-  if (code !== CODICE_CLASSE) {
-    err.textContent = 'Codice classe non valido.'; err.style.display='block'; return;
-  }
-  if (pwd.length < 6) {
-    err.textContent = 'La password deve essere di almeno 6 caratteri.'; err.style.display='block'; return;
-  }
+  if (!username || !email || !pwd || !pwd2 || !code) return errore('Compila tutti i campi.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return errore('Indirizzo email non valido.');
+  if (pwd.length < 6) return errore('La password deve essere di almeno 6 caratteri.');
+  if (pwd !== pwd2)   return errore('Le password non coincidono.');
+  if (code !== CODICE_CLASSE) return errore('Codice classe non valido.');
 
   btn.disabled = true; btn.textContent = 'Registrazione…';
-
-  const res = await fetch(SUPABASE_URL + '/auth/v1/signup', {
-    method:'POST', headers: {'apikey': SUPABASE_KEY, 'Content-Type':'application/json'},
-    body: JSON.stringify({email, password:pwd, data:{username, ruolo:'studente'}})
-  });
-  const data = await res.json();
+  let data = {};
+  try {
+    const res = await fetch(SUPABASE_URL + '/auth/v1/signup?redirect_to=' + encodeURIComponent(urlPagina()), {
+      method:'POST', headers: {'apikey': SUPABASE_KEY, 'Content-Type':'application/json'},
+      body: JSON.stringify({email, password:pwd, data:{username, ruolo:'studente'}})
+    });
+    data = await res.json();
+  } catch (e) { data = { msg: 'Connessione non riuscita, riprova.' }; }
   btn.disabled = false; btn.textContent = 'Registrati';
 
-  if (data.error) {
-    err.textContent = data.error_description || data.msg || 'Errore nella registrazione.';
-    err.style.display='block'; return;
+  const msg = data.error_description || data.msg || data.error;
+  if (msg && !data.id && !data.user) {
+    return errore(/already registered|already exists/i.test(msg) ? 'Esiste già un account con questa email.' : msg);
   }
+  // Conferma email disattivata su Supabase: l'utente è già dentro
+  if (data.access_token) {
+    authToken = data.access_token; currentUser = data.user;
+    localStorage.setItem('sb_token', authToken);
+    await loadProfile(); return;
+  }
+  // Conferma email attiva: l'email è partita, l'account si attiva dal link
+  mostraConferma(email);
+}
 
-  ok.textContent = '✓ Registrazione avvenuta! Controlla la tua email per confermare il tuo indirizzo, poi accedi.';
+// ── Conferma email (v2.84, come CantinApp) ──────
+let emailInAttesa = '';
+function mostraConferma(email) {
+  emailInAttesa = email;
+  document.getElementById('conferma-email').textContent = email;
+  document.getElementById('conferma-err').style.display = 'none';
+  document.getElementById('conferma-ok').style.display = 'none';
+  showScreen('conferma');
+}
+
+async function reinviaConferma() {
+  if (!emailInAttesa) { showScreen('login'); return; }
+  const btn = document.getElementById('btn-reinvia');
+  const err = document.getElementById('conferma-err');
+  const ok  = document.getElementById('conferma-ok');
+  err.style.display = 'none'; ok.style.display = 'none';
+  btn.disabled = true; btn.textContent = 'Invio…';
+  let data = {}, esito = false;
+  try {
+    const res = await fetch(SUPABASE_URL + '/auth/v1/resend?redirect_to=' + encodeURIComponent(urlPagina()), {
+      method:'POST', headers: {'apikey': SUPABASE_KEY, 'Content-Type':'application/json'},
+      body: JSON.stringify({type:'signup', email: emailInAttesa})
+    });
+    esito = res.ok; data = await res.json().catch(() => ({}));
+  } catch (e) { data = { msg: 'Connessione non riuscita, riprova.' }; }
+  btn.disabled = false; btn.textContent = "Invia di nuovo l'email";
+  if (!esito) {
+    const msg = data.msg || data.error_description || 'Invio non riuscito.';
+    err.textContent = /security purposes|rate|seconds/i.test(msg) ? 'Attendi un minuto prima di richiederla di nuovo.' : msg;
+    err.style.display = 'block'; return;
+  }
+  ok.textContent = "Email inviata di nuovo: usa il link di questa nuova email, le precedenti non valgono più.";
   ok.style.display = 'block';
+}
+
+// Link di conferma dall'email (template Supabase "Confirm signup"):
+//   https://depmassimo-png.github.io/quiz-sommelier-v3-/?token_hash={{ .TokenHash }}&type=email
+// Non confermo all'apertura della pagina: i filtri di sicurezza della posta
+// (es. Microsoft Defender) aprono il link e lo "consumerebbero".
+// L'account si attiva solo quando una persona preme il pulsante.
+let tokenConferma = null;
+function verificaLinkConferma() {
+  const q = new URLSearchParams(window.location.search);
+  const tokenHash = q.get('token_hash');
+  if (!tokenHash || !['email','signup'].includes(q.get('type'))) return false;
+  tokenConferma = tokenHash;
+  showScreen('link');
+  return true;
+}
+
+async function confermaEmail() {
+  const btn = document.getElementById('btn-conferma-email');
+  const err = document.getElementById('link-err');
+  err.style.display = 'none';
+  btn.disabled = true; btn.textContent = 'Conferma in corso…';
+  let data = {};
+  try {
+    const res = await fetch(SUPABASE_URL + '/auth/v1/verify', {
+      method:'POST', headers: {'apikey': SUPABASE_KEY, 'Content-Type':'application/json'},
+      body: JSON.stringify({type:'email', token_hash: tokenConferma})
+    });
+    data = await res.json();
+  } catch (e) { data = {}; }
+  window.history.replaceState(null, '', window.location.pathname);
+  if (!data.access_token) {
+    btn.disabled = false; btn.textContent = 'Conferma la mia email';
+    showScreen('login');
+    const le = document.getElementById('login-err');
+    le.textContent = "Questo link non è più valido. Ogni nuova email annulla le precedenti: apri il link dell'ultima email ricevuta, oppure accedi e richiedine una nuova.";
+    le.style.display = 'block';
+    return;
+  }
+  authToken = data.access_token; currentUser = data.user;
+  localStorage.setItem('sb_token', authToken);
+  await loadProfile();
 }
 
 async function doLogout() {
@@ -1441,10 +1574,10 @@ async function initApp() {
 }
 
 function showScreen(name) {
-  ['login','register','app','progressi','admin','ripassa','setup-esame','esame','riepilogo-esame','comp-invito','comp-quiz','classifica','competizioni'].forEach(s =>
+  ['login','register','conferma','link','app','progressi','admin','ripassa','setup-esame','esame','riepilogo-esame','comp-invito','comp-quiz','classifica','competizioni'].forEach(s =>
     document.getElementById('screen-'+s).style.display = s===name ? '' : 'none'
   );
-  document.body.style.paddingTop = ['login','register'].includes(name) ? '2rem' : '';
+  document.body.style.paddingTop = ['login','register','conferma','link'].includes(name) ? '2rem' : '';
 }
 
 function showApp() {
@@ -3010,6 +3143,8 @@ async function bloccaUtente(id) {
 
 // ── Check sessione al caricamento ───────────────
 async function checkSession() {
+  // Link di conferma email (v2.84): mostra il pulsante "Conferma la mia email"
+  if (verificaLinkConferma()) return;
   // Gestisci redirect da conferma email (hash con access_token)
   const hash = window.location.hash;
   if (hash && hash.includes('access_token')) {
@@ -3063,8 +3198,14 @@ doLogin = async function() {
   });
   const data = await res.json();
   if (data.error || !data.access_token) {
-    err.textContent = data.error_description || 'Email o password non corretti.';
-    err.style.display='block'; return;
+    if (data.error_code === 'email_not_confirmed' || /not confirmed/i.test(data.msg || data.error_description || '')) {
+      mostraConferma(email);
+      const ce = document.getElementById('conferma-err');
+      ce.textContent = "Devi prima confermare l'email: apri il link che ti abbiamo inviato.";
+      ce.style.display = 'block'; return;
+    }
+    err.textContent = 'Email o password non corretti.';
+    err.style.display = 'block'; return;
   }
   authToken = data.access_token;
   currentUser = data.user;
