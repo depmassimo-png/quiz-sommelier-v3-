@@ -906,7 +906,7 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.83</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.84</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -963,15 +963,6 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
       <button class="btn-full" id="reg-btn" onclick="doRegister()">Registrati</button>
       <div class="auth-link">Hai già un account? <a onclick="showScreen('login')">Accedi</a></div>
     </div>
-  </div>
-</div>
-
-<div id="screen-attesa" style="display:none; width:100%; padding-top:3rem;">
-  <div class="attesa-screen">
-    <div style="margin-bottom:1rem;color:var(--accent)"><svg class="cs-glass" style="width:40px;height:40px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2A4.4 4.4 0 0 1 12 12.2a4.4 4.4 0 0 1-4.4-4L7 3z"/><path d="M7.4 6.5h9.2"/><path d="M12 12.2V20"/><path d="M8.5 20.5h7"/></svg></div>
-    <h2>Account in attesa di approvazione</h2>
-    <p>La tua email è stata verificata. Il tuo account è in attesa di approvazione da parte del docente. Riceverai accesso a breve.</p>
-    <button class="btn-sm" style="margin-top:1.5rem" onclick="doLogout()">Esci</button>
   </div>
 </div>
 
@@ -1250,7 +1241,7 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.83</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.84</span></div>
 </footer>
 
 <script>
@@ -1358,7 +1349,7 @@ async function doRegister() {
     err.style.display='block'; return;
   }
 
-  ok.textContent = '✓ Registrazione avvenuta! Controlla la tua email per confermare il tuo indirizzo, poi attendi l\u2019approvazione del docente.';
+  ok.textContent = '✓ Registrazione avvenuta! Controlla la tua email per confermare il tuo indirizzo, poi accedi.';
   ok.style.display = 'block';
 }
 
@@ -1383,28 +1374,25 @@ async function loadProfile() {
       id: currentUser.id,
       username: username,
       ruolo: 'studente',
-      stato: 'in_attesa'
+      stato: 'approvato'
     }, authToken);
-    showScreen('attesa');
-    return;
+    const nuovi = await sbGet('/rest/v1/profiles?id=eq.' + currentUser.id, authToken);
+    currentProfile = (nuovi && nuovi[0]) || { id: currentUser.id, username, ruolo: 'studente', stato: 'approvato' };
+  } else {
+    currentProfile = profiles[0];
   }
-
-  currentProfile = profiles[0];
 
   // Aggiorna ultimo accesso
   await sbPatch('/rest/v1/profiles?id=eq.' + currentUser.id,
     {ultimo_accesso: new Date().toISOString()}, authToken);
 
-  if (currentProfile.stato === 'in_attesa') {
-    showScreen('attesa'); return;
-  }
   if (currentProfile.stato === 'bloccato') {
     document.getElementById('login-err').textContent = 'Il tuo account è stato bloccato. Contatta il docente.';
     document.getElementById('login-err').style.display='block';
     showScreen('login'); return;
   }
 
-  // Approvato — entra nell'app
+  // Nessuna approvazione richiesta (v2.84): chi non è bloccato entra
   initApp();
 }
 
@@ -1453,10 +1441,10 @@ async function initApp() {
 }
 
 function showScreen(name) {
-  ['login','register','attesa','app','progressi','admin','ripassa','setup-esame','esame','riepilogo-esame','comp-invito','comp-quiz','classifica','competizioni'].forEach(s =>
+  ['login','register','app','progressi','admin','ripassa','setup-esame','esame','riepilogo-esame','comp-invito','comp-quiz','classifica','competizioni'].forEach(s =>
     document.getElementById('screen-'+s).style.display = s===name ? '' : 'none'
   );
-  document.body.style.paddingTop = ['login','register','attesa'].includes(name) ? '2rem' : '';
+  document.body.style.paddingTop = ['login','register'].includes(name) ? '2rem' : '';
 }
 
 function showApp() {
@@ -2666,7 +2654,6 @@ async function loadAdmin(tab) {
         <td>${stats.tot || '—'}</td>
         <td>${pctHtml}</td>
         <td style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${p.stato==='in_attesa' ? `<button class="btn-sm" style="color:var(--green-text);border-color:var(--green-border)" onclick="approvaUtente('${p.id}')">✓ Approva</button>` : ''}
           ${p.stato==='approvato' && p.ruolo!=='admin' ? `<button class="btn-sm" style="color:var(--red-text);border-color:var(--red-border)" onclick="bloccaUtente('${p.id}')">Blocca</button>` : ''}
           ${p.stato==='bloccato'  ? `<button class="btn-sm" onclick="approvaUtente('${p.id}')">Riattiva</button>` : ''}
         </td>
