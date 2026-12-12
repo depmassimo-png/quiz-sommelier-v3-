@@ -886,6 +886,105 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
   html *, html *::before, html *::after { transition: none !important; animation-duration: .01ms !important; }
 }
 </style>
+<style>
+/* ══ v2.87 — nuova navigazione (home, tappe, barra in basso) ══ */
+html .cs-hero, html .cs-nav { display: none !important; }
+html body.cs-con-barra { padding-bottom: 96px !important; }
+html .cs-band-avatar { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--notte-chiaro); background: transparent; color: #fff;
+  font-family: var(--display); font-size: 16px; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; margin-left: 4px; }
+html .cs-band-avatar:hover { border-color: #fff; }
+
+/* Barra in basso */
+.cs-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #fff; border-top: 1px solid #ddd;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); }
+.cs-tabbar button { position: relative; min-height: 62px; border: 0; border-top: 2px solid transparent; background: transparent; color: #555;
+  font-family: var(--sans); font-size: 11.5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
+.cs-tabbar button svg { width: 22px; height: 22px; }
+.cs-tabbar button.attivo { color: var(--rosso); font-weight: 700; border-top-color: var(--rosso); }
+.cs-tabbar .cs-tb-badge { position: absolute; top: 6px; left: 50%; margin-left: 6px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box;
+  background: var(--rosso); color: #fff; font-size: 11px; font-weight: 700; display: none; align-items: center; justify-content: center; }
+@media (min-width: 761px) { .cs-tabbar { left: 50%; transform: translateX(-50%); max-width: 640px; border-left: 1px solid #ddd; border-right: 1px solid #ddd; } }
+
+/* Schermate nuove */
+.cs-pg { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; padding-top: .4rem; }
+.cs-pg h1.cs-t { margin: 0; font-size: clamp(2rem, 8vw, 2.5rem) !important; line-height: 1.08; }
+.cs-pg .cs-sub { margin: 0; font-family: var(--serif); font-style: italic; font-size: 16px; line-height: 1.45; color: #555; }
+.cs-pg .cs-head { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.cs-lbl { font-family: var(--sans); font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #111; }
+.cs-blu { background: var(--notte); color: #fff; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+.cs-blu .cs-lbl { color: var(--notte-chiaro); }
+.cs-blu h2 { margin: 0; color: #fff !important; font-size: 26px; line-height: 1.12; }
+.cs-blu p, .cs-blu .cs-meta { margin: 0; color: var(--notte-chiaro); font-size: 14px; line-height: 1.45; display: flex; justify-content: space-between; gap: 10px; }
+.cs-barra { height: 6px; background: rgba(255,255,255,.18); }
+.cs-barra > i { display: block; height: 100%; background: var(--rosso); }
+.cs-btn-rosso { min-height: 50px; border: 0; background: var(--rosso); color: #fff; font-family: var(--sans); font-size: 16px; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+.cs-btn-rosso:hover { background: #9e1830; }
+.cs-btn-link { min-height: 44px; border: 0; background: transparent; color: #fff; text-decoration: underline; text-underline-offset: 4px; font-family: var(--sans); font-size: 14px; cursor: pointer; }
+.cs-schede3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.cs-scheda { position: relative; border: 1px solid #ddd; background: #fff; padding: 14px 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  text-align: left; cursor: pointer; font-family: var(--sans); color: #111; min-height: 120px; }
+.cs-scheda:hover { border-color: #111; }
+.cs-scheda svg { width: 24px; height: 24px; color: var(--notte); }
+.cs-scheda .cs-sc-t { font-family: var(--display); font-size: 19px; }
+.cs-scheda .cs-sc-s { font-size: 12.5px; line-height: 1.35; color: #555; }
+.cs-scheda .cs-tb-badge { position: absolute; top: 10px; right: 10px; min-width: 22px; height: 22px; background: var(--rosso); color: #fff; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; }
+.cs-sez { border-top: 1px solid #111; padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.cs-sez-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cs-sez-h small { font-size: 12.5px; color: #555; }
+.cs-riga-pct { display: flex; flex-direction: column; gap: 6px; background: transparent; border: 0; padding: 0; text-align: left; cursor: pointer; font-family: var(--sans); color: #111; }
+.cs-riga-pct > span { display: flex; justify-content: space-between; font-size: 15px; }
+.cs-riga-pct b { font-family: var(--display); font-weight: 400; }
+.cs-sottile { height: 4px; background: #eee; }
+.cs-sottile > i { display: block; height: 100%; background: #111; }
+.cs-sottile > i.debole { background: var(--rosso); }
+.cs-passi { display: flex; flex-direction: column; gap: 12px; }
+.cs-passo { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.4; }
+.cs-passo > span:first-child { flex: 0 0 28px; height: 28px; background: var(--rosso); color: #fff; font-family: var(--display); font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.cs-tappe { display: flex; flex-direction: column; border-top: 1px solid #111; }
+.cs-tappa { display: flex; align-items: center; gap: 14px; padding: 11px 0; border: 0; border-bottom: 1px solid #eee; background: #fff; text-align: left;
+  cursor: pointer; font-family: var(--sans); color: #111; min-height: 58px; width: 100%; }
+.cs-tappa:hover .cs-tp-n { text-decoration: underline; text-decoration-color: var(--rosso); }
+.cs-tappa .cs-tp-num { flex: 0 0 28px; font-family: var(--display); font-size: 19px; color: var(--rosso); }
+.cs-tappa .cs-tp-c { flex: 1 1 auto; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.cs-tappa .cs-tp-r { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cs-tappa .cs-tp-n { font-family: var(--display); font-size: 19px; }
+.cs-tappa .cs-tp-p { font-size: 13.5px; font-weight: 700; }
+.cs-tappa .cs-tp-m { font-size: 12.5px; color: #555; }
+.cs-tappa.cs-fuori { background: #f7f6f3; padding-left: 12px; padding-right: 12px; margin-top: 10px; border-bottom: 0; }
+.cs-indietro { align-self: flex-start; min-height: 40px; border: 0; background: transparent; padding: 0; color: #555; font-family: var(--sans); font-size: 14px;
+  cursor: pointer; display: flex; align-items: center; gap: 4px; }
+.cs-indietro:hover { color: #111; }
+.cs-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cs-chip { min-height: 44px; padding: 0 16px; border: 1px solid #bbb; background: #fff; color: #111; font-family: var(--sans); font-size: 14.5px; font-weight: 700; cursor: pointer; }
+.cs-chip:hover { border-color: #111; }
+.cs-chip.on { background: #111; border-color: #111; color: #fff; }
+.cs-sito { align-self: flex-start; color: var(--rosso) !important; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+.cs-sito svg { width: 14px; height: 14px; }
+.cs-voce { display: flex; flex-direction: column; gap: 6px; padding: 11px 0; border: 0; border-bottom: 1px solid #eee; background: #fff; text-align: left; cursor: pointer;
+  font-family: var(--sans); color: #111; width: 100%; }
+.cs-voce > span { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
+.cs-voce small { font-size: 12.5px; color: #555; white-space: nowrap; }
+.cs-voce small b { color: #111; }
+.cs-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; border-top: 1px solid #111; border-bottom: 1px solid #ddd; padding: 14px 0; }
+.cs-stats div { display: flex; flex-direction: column; gap: 2px; }
+.cs-stats b { font-family: var(--display); font-weight: 400; font-size: 28px; }
+.cs-stats span { font-size: 12.5px; color: #555; }
+.cs-menu { display: flex; flex-direction: column; }
+.cs-menu > button, .cs-menu > a { display: flex; align-items: center; justify-content: space-between; min-height: 54px; border: 0; border-bottom: 1px solid #eee;
+  background: #fff; font-family: var(--sans); font-size: 16px; color: #111 !important; cursor: pointer; text-align: left; padding: 0; text-decoration: none; }
+.cs-menu small { border: 1px solid #bbb; padding: 2px 6px; font-size: 11.5px; color: #555; }
+.cs-esci { margin-top: 16px; min-height: 50px; border: 1px solid var(--rosso); background: #fff; color: var(--rosso); font-family: var(--sans); font-size: 15px; font-weight: 700; cursor: pointer; }
+.cs-menu > button.cs-esci { justify-content: center; margin-top: 16px; min-height: 50px; border: 1px solid var(--rosso); color: var(--rosso) !important; font-weight: 700; font-size: 15px; }
+.cs-avatar-g { width: 64px; height: 64px; border-radius: 50%; background: var(--notte); color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 28px; flex-shrink: 0; }
+.cs-runbar { max-width: 960px; margin: 0 auto .8rem; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cs-runbar .cs-lbl { color: var(--rosso); }
+.cs-runbar h2 { margin: 2px 0 0; font-size: 24px !important; line-height: 1.15; }
+#screen-app.cs-run-cat .sidebar-controls, #screen-app.cs-run-cat #areale-wrap { display: none !important; }
+.cs-vuoto { font-family: var(--serif); font-style: italic; color: #555; font-size: 16px; padding: 1rem 0; }
+@media (max-width: 420px) { .cs-scheda { padding: 12px 10px; } .cs-scheda .cs-sc-t { font-size: 17px; } }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -906,13 +1005,14 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.86</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.87</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
       <a href="https://caliceesapere.it/domande" target="_blank" rel="noopener">Domande</a>
       <a class="cs-band-site" href="https://caliceesapere.it" target="_blank" rel="noopener">Vai al sito <svg class="cs-i" aria-hidden="true"><use href="#i-ext"/></svg></a>
     </nav>
+    <button class="cs-band-avatar" id="cs-avatar" onclick="csProfilo()" aria-label="Profilo e impostazioni" style="display:none"></button>
   </div>
 </header>
 
@@ -1010,6 +1110,7 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
 
 <!-- MAIN APP (hidden until logged in) -->
 <div id="screen-app" style="display:none; width:100%;">
+  <div class="cs-runbar" id="cs-runbar"></div>
   <!-- Intestazione -->
   <div class="cs-hero">
     <div>
@@ -1068,35 +1169,24 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
   </div>
 </div>
 
-<!-- SETUP ESAME -->
-<div id="screen-setup-esame" style="display:none; width:100%; padding-top:1rem;">
-  <div style="max-width:900px; margin:0 auto;">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
-      <h2 class="cs-page-title">Modalità Esame</h2>
-      <button class="btn-sm" onclick="showApp()">← Torna al quiz</button>
+<!-- SETUP ESAME (v2.87) -->
+<div id="screen-setup-esame" style="display:none; width:100%;">
+  <div class="cs-pg">
+    <div class="cs-head">
+      <span class="cs-eyebrow">Prova generale</span>
+      <h1 class="cs-t">Simula l'esame</h1>
+      <p class="cs-sub">Domande da tutte le tappe, teoria e geografia insieme. Alla fine trovi il riepilogo con gli errori.</p>
     </div>
-    <div class="setup-card">
-      <h2>Configura la sessione d'esame</h2>
-      <div class="setup-row">
-        <div><label>Durata</label><br><span>Minuti totali</span></div>
-        <div style="display:flex; align-items:center; gap:.75rem;">
-          <input type="range" min="5" max="120" step="5" value="30" id="esame-durata-slider" oninput="aggiornaSetupEsame()">
-          <span class="setup-val" id="esame-durata-val">30 min</span>
-        </div>
-      </div>
-      <div class="setup-row">
-        <div><label>Domande</label><br><span>1 ogni 30 secondi</span></div>
-        <span class="setup-val" id="esame-ndom-val">60 domande</span>
-      </div>
-      <div class="setup-row">
-        <div><label>Tipologia</label><br><span>Mix automatico</span></div>
-        <span style="font-size:13px; color:var(--text-secondary)">Teoriche + Geografiche</span>
-      </div>
-      <div style="margin-top:1.5rem; display:flex; gap:.75rem; justify-content:flex-end;">
-        <button class="btn" onclick="showApp()">Annulla</button>
-        <button class="btn primary" onclick="avviaEsame()">Inizia esame</button>
-      </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span class="cs-lbl">Domande</span>
+      <div class="cs-chips" id="esame-chip-n"></div>
     </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span class="cs-lbl">Tempo</span>
+      <div class="cs-chips" id="esame-chip-t"></div>
+      <span style="font-size:13px;color:#555" id="esame-nota-tempo"></span>
+    </div>
+    <button class="cs-btn-rosso" id="esame-avvia" onclick="avviaEsame()">Inizia</button>
   </div>
 </div>
 
@@ -1191,8 +1281,8 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
 <div id="screen-competizioni" style="display:none; width:100%;">
   <div style="max-width:900px; margin:0 auto;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem;">
-      <h2 class="cs-page-title">Competizioni</h2>
-      <button class="btn-sm" onclick="showApp()">← Torna al quiz</button>
+      <h2 class="cs-page-title">Gara</h2>
+      <button class="btn-sm" onclick="csHome()">← Oggi</button>
     </div>
     <div id="competizioni-content">
       <div class="empty-state">Caricamento…</div>
@@ -1204,16 +1294,16 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
 <div id="screen-ripassa" style="display:none; width:100%;">
   <div style="max-width:900px; margin:0 auto;">
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap; gap:.5rem;">
-      <h2 class="cs-page-title">Ripassa gli errori</h2>
+      <div><h2 class="cs-page-title">Ripassa</h2><p class="cs-sub" style="margin:.4rem 0 0;font-family:var(--serif);font-style:italic;font-size:16px;color:#555">Le domande sbagliate restano qui finché non le indovini due volte di fila.</p></div>
       <div style="display:flex; gap:.5rem; flex-wrap:wrap;">
         <button class="btn-sm" style="color:var(--red-text);border-color:var(--red-border)" onclick="azzeraStatistiche()">Azzera storico</button>
-        <button class="btn-sm" onclick="showApp()">← Torna al quiz</button>
+        <button class="btn-sm" onclick="csHome()">← Oggi</button>
       </div>
     </div>
     <!-- Tabs -->
     <div style="display:flex; gap:4px; margin-bottom:1rem;">
-      <button class="admin-tab active" id="rtab-sessione" onclick="ripassaTab('sessione')">Sessione corrente</button>
-      <button class="admin-tab" id="rtab-storico" onclick="ripassaTab('storico')">Storico errori</button>
+      <button class="admin-tab active" id="rtab-storico" onclick="ripassaTab('storico')">Da ripassare</button>
+      <button class="admin-tab" id="rtab-sessione" onclick="ripassaTab('sessione')">Sessione corrente</button>
     </div>
     <div id="ripassa-content" style="background:var(--bg-primary); border-radius:var(--radius-lg); border:0.5px solid var(--border-light); padding:1.5rem;">
       <div class="empty-state">Caricamento…</div>
@@ -1226,7 +1316,7 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
   <div class="progress-wrap" style="max-width:900px; margin:0 auto;">
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
       <h2 class="cs-page-title">I miei progressi</h2>
-      <button class="btn-sm" onclick="showApp()">← Torna al quiz</button>
+      <button class="btn-sm" onclick="csHome()">← Oggi</button>
     </div>
     <div id="progressi-content">
       <div class="empty-state" style="background:var(--bg-primary);border-radius:var(--radius-lg);border:0.5px solid var(--border-light);padding:2rem;">
@@ -1241,7 +1331,7 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
   <div style="max-width:900px; margin:0 auto;">
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
       <h2 class="cs-page-title">Pannello Admin</h2>
-      <button class="btn-sm" onclick="showApp()">← Torna al quiz</button>
+      <button class="btn-sm" onclick="csHome()">← Oggi</button>
     </div>
     <div class="admin-panel">
       <div class="admin-header">
@@ -1259,6 +1349,31 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
     </div>
   </div>
 </div>
+
+
+<!-- v2.87: HOME (Oggi) -->
+<div id="screen-home" style="display:none; width:100%;">
+  <div class="cs-pg" id="home-content"><div class="cs-vuoto">Caricamento…</div></div>
+</div>
+
+<!-- v2.87: STUDIA (le tappe del percorso) -->
+<div id="screen-studia" style="display:none; width:100%;">
+  <div class="cs-pg" id="studia-content"><div class="cs-vuoto">Caricamento…</div></div>
+</div>
+
+<!-- v2.87: PROFILO -->
+<div id="screen-profilo" style="display:none; width:100%;">
+  <div class="cs-pg" id="profilo-content"><div class="cs-vuoto">Caricamento…</div></div>
+</div>
+
+<!-- v2.87: BARRA IN BASSO -->
+<nav id="cs-tabbar" class="cs-tabbar" aria-label="Navigazione principale" style="display:none">
+  <button id="tb-home" onclick="csHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1 7a3 3 0 0 1-6 0z"/><path d="M12 13v7"/><path d="M8 21h8"/></svg>Oggi</button>
+  <button id="tb-studia" onclick="csStudia()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5"/><path d="M12 6c2-1.5 5-2 8-1.5V19c-3-.5-6 0-8 1.5"/><path d="M12 6v14.5"/></svg>Studia</button>
+  <button id="tb-ripassa" onclick="showRipassa()"><span class="cs-tb-badge" id="tb-badge-ripassa"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.6L20 16"/><path d="M20 20v-4h-4"/></svg>Ripassa</button>
+  <button id="tb-esame" onclick="showSetupEsame()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg>Esame</button>
+  <button id="tb-gara" onclick="showCompetizioni()"><span class="cs-tb-badge" id="tb-badge-gara"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/></svg>Gara</button>
+</nav>
 
 <!-- PIE' DI PAGINA CALICE E SAPERE -->
 <footer class="cs-foot">
@@ -1283,7 +1398,7 @@ html .cs-foot-base { border-top: 1px solid #ddd; color: #767676; font-family: va
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.86</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.87</span></div>
 </footer>
 
 <script>
@@ -1559,7 +1674,7 @@ async function initApp() {
       DB = DB_ITALIA; country='italia'; sezione='italia';
       buildIndexes(); renderTabs(); populateSelect();
       document.getElementById('main-panel').innerHTML =
-        '<div class="empty-state"><div class="empty-icon">🍇</div>Seleziona una voce a sinistra per iniziare</div>';
+        '<div class="empty-state"><div class="empty-icon">🍇</div>Scegli una voce dall&#39;elenco per iniziare</div>';
     } else {
       // Livello 2 non attivo: niente sezione geografica, parti da Domande
       buildIndexes();
@@ -1917,7 +2032,7 @@ async function avviaEsame() {
   const nGeo = esameNDom - nTeo;
 
   // ── Domande teoriche: distribuzione uniforme per categoria ──
-  const categorie = Object.entries(DB_PRODUZIONE).filter(([k]) => !k.startsWith('🔁'));
+  const categorie = Object.entries(DB_PRODUZIONE).filter(([k, c]) => !k.startsWith('🔁') && !c.virtuale);
   const nCat = categorie.length;
   const perCat = Math.ceil(nTeo / nCat);
   let allTeo = [];
@@ -1963,12 +2078,12 @@ async function avviaEsame() {
   esameQueue = merged.slice(0, esameNDom);
   esameNDom = esameQueue.length;
 
-  // Avvia timer
+  // Avvia timer (v2.87: anche senza limite il tempo scorre, ma l'esame non si chiude da solo)
   aggiornaTimerDisplay();
   esameTimer = setInterval(() => {
     esameSecondi--;
     aggiornaTimerDisplay();
-    if (esameSecondi <= 0) terminaEsame(false);
+    if (esameSecondi <= 0 && csEsameTempo) terminaEsame(false);
   }, 1000);
 
   renderEsameDomanda();
@@ -2322,7 +2437,7 @@ function renderRiepilogoEsame(manual) {
       </div>
       <div style="display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap;">
         <button class="btn primary" onclick="showSetupEsame()">↺ Nuovo esame</button>
-        <button class="btn" onclick="showApp()">← Torna al quiz</button>
+        <button class="btn" onclick="csHome()">Torna a Oggi</button>
       </div>
     </div>`;
 
@@ -3514,7 +3629,7 @@ function populateArealeSelect(reg) {
 function renderMain() {
   if (sezione==='produzione') { renderProduzioneQuiz(); return; }
   const panel=document.getElementById('main-panel');
-  if (!selected) { panel.innerHTML='<div class="empty-state"><div class="empty-icon">🍇</div>Seleziona una voce a sinistra per iniziare</div>'; return; }
+  if (!selected) { panel.innerHTML='<div class="empty-state"><div class="empty-icon">🍇</div>Scegli una voce dall&#39;elenco per iniziare</div>'; return; }
   if (mode==='area') {
     if (country==='francia') { if (!selectedAreale) renderArealiFrancia(panel); else renderArealeVit(panel); }
     else renderAreaItalia(panel);
@@ -3829,7 +3944,7 @@ let prodSessioneTot = 0;     // totale domande nella sessione corrente
 
 function renderProduzioneQuiz() {
   const panel=document.getElementById('main-panel');
-  if (!prodCategoria) { panel.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div>Seleziona una categoria a sinistra</div>'; return; }
+  if (!prodCategoria) { panel.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div>Scegli una categoria dall&#39;elenco</div>'; return; }
   const cat=DB_PRODUZIONE[prodCategoria];
   if (!cat) return;
 
@@ -3975,7 +4090,7 @@ function renderRiepilogo(panel) {
       <div style="display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap;">
         ${err > 0 ? `<button class="btn primary" onclick="showRipassa()">Ripassa gli errori (${err})</button>` : ''}
         <button class="btn" onclick="ricominciaMazzo()">↺ Ricomincia dall'inizio</button>
-        <button class="btn" onclick="showApp()">← Torna al quiz</button>
+        <button class="btn" onclick="csHome()">Torna a Oggi</button>
       </div>
     </div>`;
 
@@ -4057,7 +4172,7 @@ function setSection(s) {
     panel.innerHTML = '<div class="empty-state"><div class="empty-icon">⏳</div>Caricamento domande…</div>';
     loadDomandeSupabase().then(() => {
       populateSelectProduzione();
-      panel.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div>Seleziona una categoria a sinistra</div>';
+      panel.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div>Scegli una categoria dall&#39;elenco</div>';
     });
   } else {
     setCountry(s);
@@ -4067,7 +4182,7 @@ function setSection(s) {
 function populateSelectProduzione() {
   const sel=document.getElementById('main-select');
   sel.innerHTML='<option value="">— scegli categoria —</option>';
-  Object.keys(DB_PRODUZIONE).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=k; sel.appendChild(o); });
+  Object.keys(DB_PRODUZIONE).filter(k=>!DB_PRODUZIONE[k].virtuale).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=k; sel.appendChild(o); });
 }
 
 
@@ -4082,7 +4197,7 @@ loadGeoSupabase().then(() => {
   renderTabs();
   populateSelect();
   document.getElementById('main-panel').innerHTML =
-    '<div class="empty-state"><div class="empty-icon">🍇</div>Seleziona una voce a sinistra per iniziare</div>';
+    '<div class="empty-state"><div class="empty-icon">🍇</div>Scegli una voce dall&#39;elenco per iniziare</div>';
 });
 
 
@@ -4165,7 +4280,7 @@ async function showCompetizioni() {
 
 async function renderFormCreaCompetizione() {
   // Carica categorie da Supabase se non ancora caricate
-  let catTeo = Object.keys(DB_PRODUZIONE||{}).filter(k=>!k.startsWith('🔁'));
+  let catTeo = Object.keys(DB_PRODUZIONE||{}).filter(k=>!k.startsWith('🔁') && !DB_PRODUZIONE[k].virtuale);
   if (!catTeo.length) {
     const rows = await sbGet('/rest/v1/domande?select=categoria&order=categoria', authToken);
     const uniq = [...new Set((rows||[]).map(r=>r.categoria).filter(Boolean))];
@@ -4292,7 +4407,7 @@ async function mostraInvitoCompetizione(id) {
   showScreen('comp-invito');
 }
 
-function rifiutaCompetizione() { showApp(); }
+function rifiutaCompetizione() { csHome(); }
 
 async function accettaCompetizione() {
   if (!compAttiva) return;
@@ -5010,6 +5125,468 @@ mostraSchedaRegione = async function(nome, paese) {
 
 // Precarica l'indice in sottofondo, così il primo riquadro è già completo
 setTimeout(() => { csIndice(); }, 1500);
+</script>
+<script>
+// ══════════════════════════════════════════════
+// v2.87 — NUOVA NAVIGAZIONE: Oggi, Studia per tappe, Ripassa, Esame, Gara, Profilo
+// Le tappe ricalcano il percorso "Studiare il vino" di caliceesapere.it.
+// ══════════════════════════════════════════════
+const CS_TAPPE = [
+  { nome: 'La vigna', slug: 'vigna', cat: ['viticoltura', 'ciclo vegetativo', 'vigneto & terroir', 'malattie della vite', 'geologia e suoli viticoli', 'sistemi di allevamento', 'viticoltura sostenibile', 'acino'] },
+  { nome: 'I vitigni', slug: 'vitigni', cat: ['colore della bacca', 'vitigni internazionali'] },
+  { nome: 'La cantina', slug: 'cantina', cat: ['enologia pratica', 'vinificazione in bianco e rosso', 'chimica del vino', 'lieviti e fermentazione', 'fermentazione malolattica & affinamento', 'invecchiamento e conservazione', 'difetti del vino'] },
+  { nome: 'Gli spumanti', slug: 'bollicine', cat: ['spumantizzazione'] },
+  { nome: 'I vini speciali', slug: 'speciali', cat: ['vini speciali', 'rosati e vini speciali italiani'] },
+  { nome: 'La degustazione', slug: 'degustazione', cat: ['analisi sensoriale'] },
+  { nome: 'Il servizio', slug: 'servizio', cat: ['servizio del vino'] },
+  { nome: 'Le regole del vino', slug: 'regole', cat: ['legislazione vitivinicola'] },
+  { nome: "L'Italia", slug: 'italia', cat: ["vini d'italia"], geo: 'italia' },
+  { nome: 'Il mondo', slug: 'mondo', cat: ['grandi vini del mondo', 'francia e mondo'], geo: 'francia' },
+  { nome: "L'abbinamento", slug: 'abbinamento', cat: ['abbinamento cibo-vino'] }
+];
+const CS_FUORI = { nome: 'Distillati e acquaviti', slug: null, cat: ['distillati e acquaviti'], fuori: true };
+const CS_PARTENZA = 'Quiz di partenza';
+
+function csN(s) { return String(s || '').toLowerCase().replace(/[^a-zàèéìòù&'\- ]/g, '').replace(/\s+/g, ' ').trim(); }
+function csNomeCat(k) { const t = String(k).replace(/^[^A-Za-zÀ-ÿ]+/, '').trim(); return t.charAt(0).toUpperCase() + t.slice(1); }
+function csE(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function csJ(t) { return csE(JSON.stringify(String(t))); }
+
+// Categorie realmente caricate (livelli attivi), raggruppate per tappa
+function csCategorieReali() { return Object.keys(DB_PRODUZIONE || {}).filter(k => !k.startsWith('🔁') && !(DB_PRODUZIONE[k] && DB_PRODUZIONE[k].virtuale)); }
+function csGruppi() {
+  const reali = csCategorieReali();
+  const usate = new Set();
+  const pesca = (lista) => reali.filter(k => { const ok = lista.includes(csN(k)); if (ok) usate.add(k); return ok; });
+  const tappe = CS_TAPPE.map((t, i) => ({ ...t, idx: i, chiavi: pesca(t.cat) }));
+  const fuori = { ...CS_FUORI, idx: 'fuori', chiavi: pesca(CS_FUORI.cat) };
+  const altre = { nome: 'Altre domande', slug: null, fuori: true, idx: 'altre', chiavi: reali.filter(k => !usate.has(k)) };
+  return { tappe, extra: [fuori, altre].filter(g => g.chiavi.length) };
+}
+function csGruppo(idx) { const g = csGruppi(); return typeof idx === 'number' ? g.tappe[idx] : g.extra.find(x => x.idx === idx); }
+
+// ── Storico dell'utente (per progressi, ripasso, serie di giorni) ──
+let csStorico = null;        // { dom: Map id→[bool], geo: Map key→[bool], giorni: [] }
+let csStoricoPromise = null;
+async function csTutte(path) {
+  const out = []; let off = 0;
+  while (true) {
+    const b = await sbGet(path + (path.includes('?') ? '&' : '?') + 'limit=1000&offset=' + off, authToken);
+    if (!Array.isArray(b) || !b.length) break;
+    out.push(...b); if (b.length < 1000) break; off += 1000;
+  }
+  return out;
+}
+function csCaricaStorico(forza) {
+  if (csStoricoPromise && !forza) return csStoricoPromise;
+  csStoricoPromise = (async () => {
+    const uid = currentUser.id;
+    const [r, rg, sg] = await Promise.all([
+      csTutte('/rest/v1/risposte?user_id=eq.' + uid + '&select=domanda_id,corretta,created_at&order=created_at.asc'),
+      csTutte('/rest/v1/risposte_geo?user_id=eq.' + uid + '&select=tipo,paese,entita,corretta,created_at&order=created_at.asc'),
+      sbGet('/rest/v1/sessioni_giornaliere?user_id=eq.' + uid + '&select=data,risposte_tot,risposte_ok&order=data.desc&limit=400', authToken).catch(() => [])
+    ]);
+    const dom = new Map(), geo = new Map();
+    for (const x of r) { if (!dom.has(x.domanda_id)) dom.set(x.domanda_id, []); dom.get(x.domanda_id).push(!!x.corretta); }
+    for (const x of rg) {
+      if (x.tipo === 'domanda') continue;
+      const k = x.tipo + '|' + x.paese + '|' + x.entita;
+      if (!geo.has(k)) geo.set(k, []); geo.get(k).push(!!x.corretta);
+    }
+    csStorico = { dom, geo, giorni: Array.isArray(sg) ? sg : [], nRisp: r.length + rg.length, nOk: r.filter(x => x.corretta).length + rg.filter(x => x.corretta).length };
+    return csStorico;
+  })().catch(e => { console.warn('Storico non disponibile', e); csStorico = { dom: new Map(), geo: new Map(), giorni: [], nRisp: 0, nOk: 0 }; return csStorico; });
+  return csStoricoPromise;
+}
+// Una domanda resta da ripassare se è stata sbagliata almeno una volta
+// e le ultime due risposte non sono entrambe giuste.
+function csDaRipassare(h) { return h.includes(false) && !(h.length >= 2 && h[h.length - 1] && h[h.length - 2]); }
+function csSaputa(h) { return !!(h && h.length && h[h.length - 1]); }
+function csContaRipasso() {
+  if (!csStorico) return 0;
+  let n = 0;
+  csStorico.dom.forEach(h => { if (csDaRipassare(h)) n++; });
+  csStorico.geo.forEach(h => { if (csDaRipassare(h)) n++; });
+  return n;
+}
+function csSerie() {
+  if (!csStorico) return 0;
+  const fatti = new Set(csStorico.giorni.filter(g => g.risposte_tot > 0).map(g => g.data));
+  const oggi = new Date(); const iso = d => d.toISOString().slice(0, 10);
+  const d = new Date(Date.UTC(oggi.getFullYear(), oggi.getMonth(), oggi.getDate()));
+  if (!fatti.has(iso(d))) d.setUTCDate(d.getUTCDate() - 1);
+  let n = 0; while (fatti.has(iso(d))) { n++; d.setUTCDate(d.getUTCDate() - 1); }
+  return n;
+}
+function csStatCat(k) {
+  const cat = DB_PRODUZIONE[k]; if (!cat) return { tot: 0, sap: 0, pct: 0 };
+  const tot = cat.domande.length; let sap = 0;
+  if (csStorico) for (const q of cat.domande) if (q.id && csSaputa(csStorico.dom.get(q.id))) sap++;
+  return { tot, sap, pct: tot ? Math.round(100 * sap / tot) : 0 };
+}
+function csStatGruppo(g) {
+  let tot = 0, sap = 0;
+  for (const k of g.chiavi) { const s = csStatCat(k); tot += s.tot; sap += s.sap; }
+  return { tot, sap, pct: tot ? Math.round(100 * sap / tot) : 0 };
+}
+// Aggiorna lo storico locale a ogni risposta, così home e ripasso restano attuali
+const _csSaveRisposta = saveRisposta;
+saveRisposta = function (id, ok) {
+  if (csStorico && id) { if (!csStorico.dom.has(id)) csStorico.dom.set(id, []); csStorico.dom.get(id).push(!!ok); csStorico.nRisp++; if (ok) csStorico.nOk++; csAggiornaBadge(); }
+  return _csSaveRisposta(id, ok);
+};
+const _csSaveRispostaGeo = saveRispostaGeo;
+saveRispostaGeo = function (tipo, paese, entita, ok) {
+  if (csStorico && tipo !== 'domanda') { const k = tipo + '|' + paese + '|' + entita; if (!csStorico.geo.has(k)) csStorico.geo.set(k, []); csStorico.geo.get(k).push(!!ok); csStorico.nRisp++; if (ok) csStorico.nOk++; csAggiornaBadge(); }
+  return _csSaveRispostaGeo(tipo, paese, entita, ok);
+};
+function csAggiornaBadge() { aggiornaBadgeErrori(csContaRipasso()); }
+
+// ── Schermate e barra ──
+const CS_SCHERMI_BARRA = { home: 'home', studia: 'studia', ripassa: 'ripassa', 'setup-esame': 'esame', competizioni: 'gara', classifica: 'gara', progressi: null, profilo: null, admin: null, 'riepilogo-esame': 'esame' };
+const _csShowScreen = showScreen;
+showScreen = function (name) {
+  ['home', 'studia', 'profilo'].forEach(s => { const el = document.getElementById('screen-' + s); if (el) el.style.display = s === name ? '' : 'none'; });
+  _csShowScreen(name);
+  const conBarra = Object.prototype.hasOwnProperty.call(CS_SCHERMI_BARRA, name);
+  const bar = document.getElementById('cs-tabbar');
+  if (bar) bar.style.display = conBarra ? '' : 'none';
+  document.body.classList.toggle('cs-con-barra', conBarra);
+  ['home', 'studia', 'ripassa', 'esame', 'gara'].forEach(t => {
+    const b = document.getElementById('tb-' + t);
+    if (b) { const on = CS_SCHERMI_BARRA[name] === t; b.classList.toggle('attivo', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  });
+  const av = document.getElementById('cs-avatar');
+  if (av) av.style.display = currentProfile && !['login', 'register', 'conferma', 'link'].includes(name) ? '' : 'none';
+  window.scrollTo(0, 0);
+};
+const _csAggiornaBadgeErrori = aggiornaBadgeErrori;
+aggiornaBadgeErrori = function (n) {
+  _csAggiornaBadgeErrori(n);
+  const b = document.getElementById('tb-badge-ripassa');
+  if (b) { b.textContent = n > 99 ? '99+' : n; b.style.display = n > 0 ? 'flex' : 'none'; }
+};
+function csBadgeGara() {
+  const src = document.getElementById('badge-comp'), b = document.getElementById('tb-badge-gara');
+  if (!b) return 0;
+  const n = src && src.style.display !== 'none' ? parseInt(src.textContent, 10) || 0 : 0;
+  b.textContent = n; b.style.display = n > 0 ? 'flex' : 'none';
+  return n;
+}
+const _csCheckCompetizioni = checkCompetizioni;
+checkCompetizioni = async function () { await _csCheckCompetizioni(); csBadgeGara(); if (document.getElementById('screen-home').style.display !== 'none') csRenderHome(); };
+
+// Dopo il login: si parte da Oggi invece che dal quiz
+const _csInitApp = initApp;
+initApp = async function () {
+  await _csInitApp();
+  const av = document.getElementById('cs-avatar');
+  if (av) av.textContent = (currentProfile.username || '?').trim().charAt(0).toUpperCase();
+  csHome();
+  loadDomandeSupabase().then(() => csCaricaStorico(true)).then(() => { csAggiornaBadge(); csRenderHome(); });
+};
+const _csDoLogout = doLogout;
+doLogout = async function () { csStorico = null; csStoricoPromise = null; return _csDoLogout(); };
+
+function csPronto() { return Promise.all([supabaseLoaded ? null : loadDomandeSupabase(), csCaricaStorico()]); }
+
+// ── OGGI ──
+function csHome() { showScreen('home'); csRenderHome(); }
+function csUltimo() { try { return JSON.parse(localStorage.getItem('cs_ultimo_' + currentUser.id) || 'null'); } catch (e) { return null; } }
+function csSalvaUltimo(u) { try { localStorage.setItem('cs_ultimo_' + currentUser.id, JSON.stringify(u)); } catch (e) {} }
+function csSaluto() { const h = new Date().getHours(); return h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera'; }
+const CS_FRECCIA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
+const CS_EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+
+async function csRenderHome() {
+  const el = document.getElementById('home-content');
+  if (!el || !currentProfile) return;
+  if (!csStorico || !supabaseLoaded) { el.innerHTML = '<div class="cs-vuoto">Caricamento…</div>'; await csPronto(); }
+  const nome = csE(currentProfile.username || '');
+  const g = csGruppi();
+  const primaVolta = !csStorico.nRisp;
+  const nRip = csContaRipasso();
+  const garaN = csBadgeGara();
+  if (primaVolta) {
+    el.innerHTML = `
+      <div class="cs-head"><span class="cs-eyebrow">Allenamento all'esame</span>
+        <h1 class="cs-t">Benvenuto, ${nome}</h1>
+        <p class="cs-sub">Qui ti alleni sulle domande dell'esame da sommelier: dalla vigna al calice, dall'Italia al mondo.</p></div>
+      <section class="cs-blu" aria-label="Da dove cominciare"><span class="cs-lbl">Da dove cominciare</span>
+        <h2>Il quiz di partenza</h2>
+        <p>Una domanda per ogni tappa del percorso, circa cinque minuti. Serve a capire da dove conviene partire.</p>
+        <button class="cs-btn-rosso" style="margin-top:12px" onclick="csQuizPartenza()">Inizia ${CS_FRECCIA}</button>
+        <button class="cs-btn-link" onclick="csStudia()">Preferisco scegliere io da dove partire</button></section>
+      <section class="cs-sez" aria-label="Come funziona"><span class="cs-lbl">Come funziona</span>
+        <div class="cs-passi">
+          <div class="cs-passo"><span>1</span><span><strong>Studia</strong> seguendo le undici tappe del sito, dalla vigna all'abbinamento.</span></div>
+          <div class="cs-passo"><span>2</span><span>Le risposte sbagliate finiscono in <strong>Ripassa</strong>, finché non le indovini due volte di fila.</span></div>
+          <div class="cs-passo"><span>3</span><span>Quando ti senti pronto, prova l'<strong>Esame</strong> a tempo.</span></div>
+        </div></section>`;
+    return;
+  }
+  // Riprendi: l'ultima categoria studiata, altrimenti la tappa più debole
+  const conDomande = g.tappe.filter(t => t.chiavi.length);
+  const deboli = conDomande.map(t => ({ t, s: csStatGruppo(t) })).sort((a, b) => a.s.pct - b.s.pct);
+  let riprendi = '';
+  const u = csUltimo();
+  if (u && u.tipo === 'cat' && DB_PRODUZIONE[u.cat]) {
+    const s = csStatCat(u.cat); const t = u.tappa != null ? csGruppo(u.tappa) : null;
+    riprendi = `<section class="cs-blu" aria-label="Riprendi"><span class="cs-lbl">Riprendi da dove eri</span>
+      <h2>${csE(t ? t.nome + ' · ' : '')}${csE(csNomeCat(u.cat))}</h2>
+      <div class="cs-meta"><span>${t && typeof t.idx === 'number' ? 'Tappa ' + (t.idx + 1) : 'Domande'}</span><span>${s.sap} di ${s.tot} domande sapute</span></div>
+      <div class="cs-barra" style="margin-top:4px"><i style="width:${s.pct}%"></i></div>
+      <button class="cs-btn-rosso" style="margin-top:12px" onclick='csAvviaCategoria(${csJ(u.cat)}, ${JSON.stringify(u.tappa)})'>Continua ${CS_FRECCIA}</button></section>`;
+  } else if (u && u.tipo === 'geo') {
+    const etich = { area: 'Regione', vitigno: 'Vitigno', class: 'DOCG', classif: 'Classificazioni' }[u.mode] || 'Geografia';
+    riprendi = `<section class="cs-blu" aria-label="Riprendi"><span class="cs-lbl">Riprendi da dove eri</span>
+      <h2>${u.paese === 'italia' ? "L'Italia" : 'Il mondo'} · ${etich}</h2>
+      <div class="cs-meta"><span>Tappa ${u.paese === 'italia' ? 9 : 10} · geografia</span><span></span></div>
+      <button class="cs-btn-rosso" style="margin-top:12px" onclick='csAvviaGeo(${csJ(u.paese)}, ${csJ(u.mode)})'>Continua ${CS_FRECCIA}</button></section>`;
+  } else if (deboli.length) {
+    const d = deboli[0];
+    riprendi = `<section class="cs-blu" aria-label="Suggerimento"><span class="cs-lbl">Ti suggeriamo</span>
+      <h2>Tappa ${d.t.idx + 1} · ${csE(d.t.nome)}</h2>
+      <div class="cs-meta"><span>La tappa dove sei più indietro</span><span>${d.s.pct}%</span></div>
+      <div class="cs-barra" style="margin-top:4px"><i style="width:${d.s.pct}%"></i></div>
+      <button class="cs-btn-rosso" style="margin-top:12px" onclick="csApriTappa(${d.t.idx})">Apri la tappa ${CS_FRECCIA}</button></section>`;
+  }
+  const serie = csSerie();
+  const frase = [serie > 1 ? `${serie} giorni di studio di fila.` : serie === 1 ? 'Hai studiato anche oggi.' : '',
+    nRip ? `Hai ${nRip} ${nRip === 1 ? 'domanda' : 'domande'} da ripassare.` : 'Niente da ripassare: puoi andare avanti.'].filter(Boolean).join(' ');
+  const rinforza = deboli.slice(0, 2).map(d => `<button class="cs-riga-pct" onclick="csApriTappa(${d.t.idx})"><span><span>${csE(d.t.nome)}</span><b>${d.s.pct}%</b></span><div class="cs-sottile"><i class="${d.s.pct < 40 ? 'debole' : ''}" style="width:${d.s.pct}%"></i></div></button>`).join('');
+  el.innerHTML = `
+    <div class="cs-head"><span class="cs-eyebrow">Allenamento all'esame</span>
+      <h1 class="cs-t">${csSaluto()}, ${nome}</h1>
+      <p class="cs-sub">${csE(frase)}</p></div>
+    ${riprendi}
+    <section class="cs-schede3" aria-label="Attività">
+      <button class="cs-scheda" onclick="csStudia()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--rosso)"><path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5"/><path d="M12 6c2-1.5 5-2 8-1.5V19c-3-.5-6 0-8 1.5"/><path d="M12 6v14.5"/></svg><span class="cs-sc-t">Studia</span><span class="cs-sc-s">Le undici tappe del percorso</span></button>
+      <button class="cs-scheda" onclick="showSetupEsame()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg><span class="cs-sc-t">Esame</span><span class="cs-sc-s">Simulazione a tempo</span></button>
+      <button class="cs-scheda" onclick="showCompetizioni()">${garaN ? `<span class="cs-tb-badge">${garaN}</span>` : ''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/></svg><span class="cs-sc-t">Gara</span><span class="cs-sc-s">Le sfide del corso</span></button>
+    </section>
+    ${rinforza ? `<section class="cs-sez" aria-label="Da rinforzare"><div class="cs-sez-h"><span class="cs-lbl">Da rinforzare</span><button class="cs-indietro" style="min-height:32px" onclick="showProgressi()">Progressi</button></div>${rinforza}</section>` : ''}`;
+}
+
+// ── STUDIA ──
+function csStudia() { showScreen('studia'); csRenderStudia(); }
+async function csRenderStudia() {
+  const el = document.getElementById('studia-content');
+  if (!csStorico || !supabaseLoaded) { el.innerHTML = '<div class="cs-vuoto">Caricamento…</div>'; await csPronto(); }
+  const g = csGruppi();
+  const geoOk = LIVELLI_ATTIVI.includes(2);
+  const righe = g.tappe.filter(t => t.chiavi.length || (t.geo && geoOk)).map(t => {
+    const s = csStatGruppo(t);
+    return `<button class="cs-tappa" onclick="csApriTappa(${t.idx})"><span class="cs-tp-num">${String(t.idx + 1).padStart(2, '0')}</span>
+      <span class="cs-tp-c"><span class="cs-tp-r"><span class="cs-tp-n">${csE(t.nome)}</span><span class="cs-tp-p">${s.tot ? s.pct + '%' : ''}</span></span>
+      <span class="cs-sottile"><i class="${s.pct < 40 ? 'debole' : ''}" style="width:${s.pct}%"></i></span></span></button>`;
+  }).join('');
+  const extra = g.extra.map(x => { const s = csStatGruppo(x); return `<button class="cs-tappa cs-fuori" onclick='csApriTappa(${csJ(x.idx)})'>
+      <span class="cs-tp-c"><span class="cs-tp-r"><span class="cs-tp-n">${csE(x.nome)}</span><span class="cs-tp-p">${s.pct}%</span></span>
+      <span class="cs-tp-m">Fuori dalle tappe · ${s.tot} domande</span></span></button>`; }).join('');
+  el.innerHTML = `
+    <div class="cs-head"><span class="cs-eyebrow">Studiare il vino</span>
+      <h1 class="cs-t">Undici tappe</h1>
+      <p class="cs-sub">Le stesse del percorso sul sito, dalla vigna all'abbinamento. Puoi cominciare da quella che preferisci.</p></div>
+    <div class="cs-tappe">${righe}${extra}</div>`;
+}
+function csApriTappa(idx) {
+  showScreen('studia');
+  const t = csGruppo(idx); if (!t) return csStudia();
+  const el = document.getElementById('studia-content');
+  const geoOk = LIVELLI_ATTIVI.includes(2) && t.geo;
+  const cats = t.chiavi.map(k => ({ k, s: csStatCat(k) })).sort((a, b) => a.s.pct - b.s.pct);
+  const tot = cats.reduce((a, c) => a + c.s.tot, 0);
+  const idxJ = JSON.stringify(idx);
+  const geoBtn = !geoOk ? '' : (t.geo === 'italia'
+    ? [['area', 'Regione'], ['vitigno', 'Vitigno'], ['class', 'DOCG']]
+    : [['area', 'Regione'], ['vitigno', 'Vitigno'], ['classif', 'Classificazioni']])
+    .map(([m, l]) => `<button class="cs-chip" onclick='csAvviaGeo(${csJ(t.geo)}, ${csJ(m)})'>${l}</button>`).join('');
+  el.innerHTML = `
+    <button class="cs-indietro" onclick="csStudia()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Tutte le tappe</button>
+    <div class="cs-head" style="gap:6px"><span class="cs-lbl" style="color:var(--rosso)">${typeof t.idx === 'number' ? 'Tappa ' + (t.idx + 1) : 'Fuori dalle tappe'}</span>
+      <h1 class="cs-t">${csE(t.nome)}</h1>
+      <p style="margin:0;font-size:14px;color:#555">${cats.length} ${cats.length === 1 ? 'categoria' : 'categorie'} · ${tot} domande${geoOk ? ', più quelle per regione, vitigno e ' + (t.geo === 'italia' ? 'DOCG' : 'classificazione') : ''}</p>
+      ${t.slug ? `<a class="cs-sito" href="https://caliceesapere.it/${t.slug}" target="_blank" rel="noopener">Leggi la tappa su Calice e Sapere ${CS_EXT}</a>` : ''}</div>
+    ${cats.length > 1 ? `<button class="cs-btn-rosso" onclick='csAvviaTappa(${idxJ})'>Tutte le domande della tappa ${CS_FRECCIA}</button>` : ''}
+    ${geoBtn ? `<section class="cs-sez"><span class="cs-lbl">Geografia</span><div class="cs-chips">${geoBtn}</div></section>` : ''}
+    ${cats.length ? `<section class="cs-sez" style="gap:0"><div class="cs-sez-h" style="padding-bottom:4px"><span class="cs-lbl">Categorie</span><small>dalla più debole</small></div>
+      ${cats.map(c => `<button class="cs-voce" onclick='csAvviaCategoria(${csJ(c.k)}, ${idxJ})'><span><span>${csE(csNomeCat(c.k))}</span><small>${c.s.tot} dom. · <b>${c.s.pct}%</b></small></span><span class="cs-sottile"><i class="${c.s.pct < 40 ? 'debole' : ''}" style="width:${c.s.pct}%"></i></span></button>`).join('')}</section>` : ''}`;
+  window.scrollTo(0, 0);
+}
+
+// ── Avvio dei quiz dal nuovo percorso ──
+function csRunbar(eyebrow, titolo, indietro) {
+  const rb = document.getElementById('cs-runbar');
+  rb.innerHTML = `<div><span class="cs-lbl">${csE(eyebrow)}</span><h2>${csE(titolo)}</h2></div>
+    <button class="btn-sm" onclick='${indietro}'>Chiudi</button>`;
+}
+function csPreparaProduzione(chiave) {
+  sezione = 'produzione';
+  ['italia', 'francia', 'produzione'].forEach(x => { const b = document.getElementById('btn-' + x); if (b) b.classList.toggle('active', x === 'produzione'); });
+  document.getElementById('areale-wrap').style.display = 'none';
+  prodCategoria = chiave; prodQueue = []; prodSessioneErrori = []; prodSessioneTot = 0; checked = false; selectedOpts = {};
+  const sel = document.getElementById('main-select');
+  if (!Array.from(sel.options).find(o => o.value === chiave)) { const o = document.createElement('option'); o.value = chiave; o.textContent = chiave; sel.appendChild(o); }
+  sel.value = chiave;
+  document.getElementById('screen-app').classList.add('cs-run-cat');
+  showScreen('app');
+  renderProduzioneQuiz();
+}
+async function csAvviaCategoria(k, tappa) {
+  await csPronto();
+  if (!DB_PRODUZIONE[k]) return csStudia();
+  const t = tappa != null ? csGruppo(tappa) : null;
+  csSalvaUltimo({ tipo: 'cat', cat: k, tappa: tappa == null ? null : tappa });
+  csRunbar(t ? (typeof t.idx === 'number' ? 'Tappa ' + (t.idx + 1) + ' · ' : '') + t.nome : 'Studia', csNomeCat(k), tappa == null ? 'csStudia()' : 'csApriTappa(' + JSON.stringify(tappa) + ')');
+  csPreparaProduzione(k);
+}
+async function csAvviaTappa(idx) {
+  await csPronto();
+  const t = csGruppo(idx); if (!t) return;
+  const chiave = t.nome + ' · tutta la tappa';
+  DB_PRODUZIONE[chiave] = { tipo: 'misto', virtuale: true, domande: [].concat(...t.chiavi.map(k => DB_PRODUZIONE[k].domande)) };
+  csRunbar(typeof t.idx === 'number' ? 'Tappa ' + (t.idx + 1) : 'Fuori dalle tappe', t.nome + ' · tutte le domande', 'csApriTappa(' + JSON.stringify(idx) + ')');
+  csPreparaProduzione(chiave);
+}
+function csAvviaGeo(paese, m) {
+  if (!LIVELLI_ATTIVI.includes(2)) return csStudia();
+  csSalvaUltimo({ tipo: 'geo', paese, mode: m });
+  document.getElementById('screen-app').classList.remove('cs-run-cat');
+  const etich = { area: 'Regione', vitigno: 'Vitigno', class: 'DOCG', classif: 'Classificazioni' }[m] || '';
+  csRunbar(paese === 'italia' ? "Tappa 9 · L'Italia" : 'Tappa 10 · Il mondo', 'Geografia · ' + etich, 'csApriTappa(' + (paese === 'italia' ? 8 : 9) + ')');
+  showScreen('app');
+  mode = m;
+  setSection(paese);
+  if (mode !== m) setMode(m);
+  // Parte subito con una voce a caso; resta possibile sceglierne un'altra dall'elenco
+  const avvia = () => { if (!selected && sezione === paese) nextQ(); };
+  if (geoLoaded) setTimeout(avvia, 0); else loadGeoSupabase().then(() => setTimeout(avvia, 50));
+}
+// Nel quiz il nome della categoria compare pulito (senza emoji né minuscola iniziale)
+const _csRenderProduzioneQuiz = renderProduzioneQuiz;
+renderProduzioneQuiz = function () {
+  _csRenderProduzioneQuiz();
+  const l = document.querySelector('#main-panel .question-label');
+  if (l && prodCategoria) {
+    const bello = csNomeCat(prodCategoria);
+    const st = l.querySelector('strong');
+    if (st && st.textContent === prodCategoria) st.textContent = bello;
+    else if (l.firstChild && l.firstChild.nodeType === 3) l.firstChild.textContent = l.firstChild.textContent.replace(prodCategoria, bello);
+  }
+};
+async function csQuizPartenza() {
+  await csPronto();
+  const g = csGruppi();
+  const domande = g.tappe.filter(t => t.chiavi.length).map(t => {
+    const tutte = [].concat(...t.chiavi.map(k => DB_PRODUZIONE[k].domande)).filter(q => q.tipo === 'vf' || (q.ops && q.ops.length));
+    return tutte[Math.floor(Math.random() * tutte.length)];
+  }).filter(Boolean);
+  if (!domande.length) return csStudia();
+  DB_PRODUZIONE[CS_PARTENZA] = { tipo: 'misto', virtuale: true, domande };
+  csRunbar('Da dove cominciare', 'Il quiz di partenza', 'csHome()');
+  csPreparaProduzione(CS_PARTENZA);
+}
+// Il riepilogo di fine mazzo riporta al nuovo percorso
+const _csRenderRiepilogo = renderRiepilogo;
+renderRiepilogo = function (panel) {
+  _csRenderRiepilogo(panel);
+  panel.querySelectorAll('button').forEach(b => {
+    const t = b.textContent.trim();
+    if (t.startsWith('←')) { b.textContent = 'Torna a Studia'; b.onclick = csStudia; }
+    if (prodCategoria === CS_PARTENZA && t.startsWith('↺')) { b.textContent = 'Torna a Oggi'; b.onclick = csHome; }
+  });
+  if (prodCategoria === CS_PARTENZA) {
+    const p = document.createElement('p');
+    p.style.cssText = 'font-family:var(--serif);font-size:16px;line-height:1.5;margin:0 0 1rem;text-align:center';
+    p.textContent = 'Fatto. In Studia trovi le tappe ordinate e, accanto a ciascuna, quanto ne sai già.';
+    panel.firstElementChild && panel.firstElementChild.insertBefore(p, panel.firstElementChild.children[2] || null);
+  }
+};
+
+// ── RIPASSA: regola delle due risposte giuste di fila ──
+showRipassa = function () { showScreen('ripassa'); ripassaTab('storico'); };
+const _csRipassaTab = ripassaTab;
+ripassaTab = async function (tab) {
+  if (tab !== 'storico') return _csRipassaTab(tab);
+  ripassaCurrentTab = 'storico';
+  document.getElementById('rtab-sessione').classList.remove('active');
+  document.getElementById('rtab-storico').classList.add('active');
+  const el = document.getElementById('ripassa-content');
+  el.innerHTML = '<div class="empty-state">Caricamento…</div>';
+  await Promise.all([supabaseLoaded ? null : loadDomandeSupabase(), csCaricaStorico(true)]);
+  const indice = new Map();
+  for (const [k, cat] of Object.entries(DB_PRODUZIONE)) { if (k.startsWith('🔁') || cat.virtuale) continue; for (const q of cat.domande) if (q.id) indice.set(q.id, { ...q, categoria: k }); }
+  erroriStorici = []; const mancanti = [];
+  csStorico.dom.forEach((h, id) => { if (!csDaRipassare(h)) return; if (indice.has(id)) erroriStorici.push(indice.get(id)); else mancanti.push(id); });
+  if (mancanti.length) {
+    try {
+      const righe = await sbGet('/rest/v1/domande?id=in.(' + mancanti.slice(0, 200).join(',') + ')&select=id,domanda,tipo,risposta_corretta,spiegazione,categoria,opzioni(testo,corretta,ordine)', authToken);
+      for (const d of (righe || [])) erroriStorici.push({ id: d.id, tipo: d.tipo, d: d.domanda, ok: d.risposta_corretta, sp: d.spiegazione, categoria: d.categoria,
+        ops: (d.opzioni || []).sort((a, b) => a.ordine - b.ordine).map(o => ({ t: o.testo, ok: o.corretta })) });
+    } catch (e) { console.warn('Domande da ripassare non trovate', e); }
+  }
+  erroriStoriciGeo = [];
+  csStorico.geo.forEach((h, k) => { if (!csDaRipassare(h)) return; const [tipo, paese, ...r] = k.split('|'); erroriStoriciGeo.push({ tipo, paese, entita: r.join('|') }); });
+  aggiornaBadgeErrori(erroriStorici.length + erroriStoriciGeo.length);
+  renderRipassaLista(el, erroriStorici, erroriStoriciGeo, 'storico');
+};
+const _csAvviaRipasso = avviaRipasso;
+avviaRipasso = function (tipo) {
+  csRunbar('Ripassa', tipo === 'sessione' ? 'Errori di questa sessione' : 'Domande da ripassare', 'showRipassa()');
+  document.getElementById('screen-app').classList.add('cs-run-cat');
+  return _csAvviaRipasso(tipo);
+};
+const _csAvviaRipassoGeo = avviaRipassoGeo;
+avviaRipassoGeo = function (tipo) {
+  csRunbar('Ripassa', 'Geografia', 'showRipassa()');
+  document.getElementById('screen-app').classList.remove('cs-run-cat');
+  return _csAvviaRipassoGeo(tipo);
+};
+
+// ── ESAME: numero di domande e tempo ──
+let csEsameN = 30, csEsameTempo = true;
+aggiornaSetupEsame = function () {
+  const chip = (v, on, f) => `<button class="cs-chip${on ? ' on' : ''}" aria-pressed="${on}" onclick="${f}">${v}</button>`;
+  document.getElementById('esame-chip-n').innerHTML = [20, 30, 60].map(n => chip(n, n === csEsameN, `csEsameN=${n};aggiornaSetupEsame()`)).join('');
+  document.getElementById('esame-chip-t').innerHTML = chip('Con tempo', csEsameTempo, 'csEsameTempo=true;aggiornaSetupEsame()') + chip('Senza tempo', !csEsameTempo, 'csEsameTempo=false;aggiornaSetupEsame()');
+  esameNDom = csEsameN;
+  esameDurata = csEsameTempo ? Math.max(5, Math.round(csEsameN / 2)) : 600;
+  document.getElementById('esame-nota-tempo').textContent = csEsameTempo ? 'Mezzo minuto a domanda: ' + esameDurata + ' minuti in tutto.' : 'Il tempo scorre ma non c\'è limite.';
+  document.getElementById('esame-avvia').innerHTML = 'Inizia · ' + csEsameN + ' domande' + (csEsameTempo ? ', ' + esameDurata + ' min' : '') + ' ' + CS_FRECCIA;
+};
+const _csAggiornaTimer = aggiornaTimerDisplay;
+aggiornaTimerDisplay = function () {
+  const lab = document.getElementById('timer-display') && document.getElementById('timer-display').previousElementSibling;
+  if (lab) lab.textContent = csEsameTempo ? 'Tempo rimanente' : 'Tempo trascorso';
+  if (csEsameTempo) return _csAggiornaTimer();
+  const el = document.getElementById('timer-display'); if (!el) return;
+  const usati = esameDurata * 60 - esameSecondi;
+  el.textContent = Math.floor(usati / 60) + ':' + String(usati % 60).padStart(2, '0');
+  el.className = 'timer-display';
+};
+
+// ── PROFILO ──
+async function csProfilo() {
+  showScreen('profilo');
+  const el = document.getElementById('profilo-content');
+  el.innerHTML = '<div class="cs-vuoto">Caricamento…</div>';
+  await csCaricaStorico();
+  const p = currentProfile || {};
+  const pct = csStorico.nRisp ? Math.round(100 * csStorico.nOk / csStorico.nRisp) : 0;
+  const CH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px"><span class="cs-avatar-g">${csE((p.username || '?').charAt(0).toUpperCase())}</span>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><h1 class="cs-t" style="font-size:28px !important">${csE(p.username || '')}</h1>
+      <span class="cs-eyebrow">${p.ruolo === 'admin' ? 'Docente' : 'Studente'}</span></div></div>
+    <div class="cs-stats"><div><b>${csSerie()}</b><span>giorni di fila</span></div><div><b>${csStorico.nRisp.toLocaleString('it-IT')}</b><span>risposte date</span></div><div><b>${pct}%</b><span>corrette</span></div></div>
+    <nav class="cs-menu" aria-label="Profilo">
+      <button onclick="showProgressi()"><span>I miei progressi</span>${CH}</button>
+      ${p.ruolo === 'admin' ? `<button onclick="showAdmin()"><span>Pannello del docente</span><span style="display:flex;align-items:center;gap:8px"><small>solo docente</small>${CH}</span></button>` : ''}
+      <a href="https://caliceesapere.it" target="_blank" rel="noopener"><span>Vai a Calice e Sapere</span>${CH}</a>
+      <button class="cs-esci" onclick="doLogout()">Esci</button>
+    </nav>`;
+}
 </script>
 </body>
 </html>
