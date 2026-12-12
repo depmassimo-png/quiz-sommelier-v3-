@@ -982,6 +982,8 @@ html .cs-band-avatar:hover { border-color: #fff; }
 .cs-runbar .cs-lbl { color: var(--rosso); }
 .cs-runbar h2 { margin: 2px 0 0; font-size: 24px !important; line-height: 1.15; }
 #screen-app.cs-run-cat .sidebar-controls, #screen-app.cs-run-cat #areale-wrap { display: none !important; }
+.cs-attesa { animation: csAttesa 1.2s ease-in-out infinite alternate; }
+@keyframes csAttesa { from { opacity: .55; } to { opacity: .8; } }
 .cs-vuoto { font-family: var(--serif); font-style: italic; color: #555; font-size: 16px; padding: 1rem 0; }
 @media (max-width: 420px) { .cs-scheda { padding: 12px 10px; } .cs-scheda .cs-sc-t { font-size: 17px; } }
 /* v2.88 — segnalazioni */
@@ -1026,7 +1028,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.89</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.90</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -1420,7 +1422,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.89</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.90</span></div>
 </footer>
 
 <script>
@@ -5305,12 +5307,18 @@ initApp = async function () {
   const av = document.getElementById('cs-avatar');
   if (av) av.textContent = (currentProfile.username || '?').trim().charAt(0).toUpperCase();
   csHome();
-  loadDomandeSupabase().then(() => csCaricaStorico(true)).then(() => { csAggiornaBadge(); csRenderHome(); });
+  csPronto().then(() => csAggiornaBadge());
 };
 const _csDoLogout = doLogout;
 doLogout = async function () { csStorico = null; csStoricoPromise = null; return _csDoLogout(); };
 
-function csPronto() { return Promise.all([supabaseLoaded ? null : loadDomandeSupabase(), csCaricaStorico()]); }
+// v2.90: aspetta davvero la fine del caricamento delle domande, anche se l'ha avviato un'altra parte dell'app
+// (loadDomandeSupabase, se un caricamento e' gia' in corso, ritorna subito senza aspettarlo).
+async function csCaricaDomande() {
+  if (!supabaseLoaded && !supabaseLoading) await loadDomandeSupabase();
+  while (supabaseLoading) await new Promise(r => setTimeout(r, 80));
+}
+function csPronto() { return Promise.all([csCaricaDomande(), csCaricaStorico()]); }
 
 // ── OGGI ──
 function csHome() { showScreen('home'); csRenderHome(); }
@@ -5323,8 +5331,14 @@ const CS_EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 async function csRenderHome() {
   const el = document.getElementById('home-content');
   if (!el || !currentProfile) return;
-  if (!csStorico || !supabaseLoaded) { el.innerHTML = '<div class="cs-vuoto">Caricamento…</div>'; await csPronto(); }
   const nome = csE(currentProfile.username || '');
+  if (!csStorico || !supabaseLoaded || supabaseLoading) {
+    // Scheletro con le stesse misure della home: niente salti quando arrivano i dati
+    el.innerHTML = `<div class="cs-head"><span class="cs-eyebrow">Allenamento all'esame</span><h1 class="cs-t">${csSaluto()}, ${nome}</h1><p class="cs-sub">Un momento, preparo la tua giornata…</p></div>
+      <section class="cs-blu cs-attesa" aria-hidden="true"><span class="cs-lbl">&nbsp;</span><h2>&nbsp;</h2><div class="cs-meta"><span>&nbsp;</span></div><div class="cs-barra" style="margin-top:4px"></div><div style="height:62px"></div></section>`;
+    await csPronto();
+    if (document.getElementById('screen-home').style.display === 'none') return;
+  }
   const g = csGruppi();
   const primaVolta = !csStorico.nRisp;
   const nRip = csContaRipasso();
@@ -5394,7 +5408,7 @@ async function csRenderHome() {
 function csStudia() { showScreen('studia'); csRenderStudia(); }
 async function csRenderStudia() {
   const el = document.getElementById('studia-content');
-  if (!csStorico || !supabaseLoaded) { el.innerHTML = '<div class="cs-vuoto">Caricamento…</div>'; await csPronto(); }
+  if (!csStorico || !supabaseLoaded || supabaseLoading) { el.innerHTML = '<div class="cs-vuoto">Caricamento…</div>'; await csPronto(); }
   const g = csGruppi();
   const geoOk = LIVELLI_ATTIVI.includes(2);
   const righe = g.tappe.filter(t => t.chiavi.length || (t.geo && geoOk)).map(t => {
@@ -5536,7 +5550,7 @@ ripassaTab = async function (tab) {
   document.getElementById('rtab-storico').classList.add('active');
   const el = document.getElementById('ripassa-content');
   el.innerHTML = '<div class="empty-state">Caricamento…</div>';
-  await Promise.all([supabaseLoaded ? null : loadDomandeSupabase(), csCaricaStorico(true)]);
+  await Promise.all([csCaricaDomande(), csCaricaStorico(true)]);
   const indice = new Map();
   for (const [k, cat] of Object.entries(DB_PRODUZIONE)) { if (k.startsWith('🔁') || cat.virtuale) continue; for (const q of cat.domande) if (q.id) indice.set(q.id, { ...q, categoria: k }); }
   erroriStorici = []; const mancanti = [];
