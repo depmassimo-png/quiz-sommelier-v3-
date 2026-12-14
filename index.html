@@ -1028,7 +1028,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.90</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.91</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -1422,7 +1422,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.90</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.91</span></div>
 </footer>
 
 <script>
@@ -2789,8 +2789,8 @@ async function loadProgressi() {
   el.innerHTML = '<div class="empty-state" style="background:var(--bg-primary);border-radius:var(--radius-lg);border:0.5px solid var(--border-light);padding:2rem;"><div class="empty-icon">⏳</div>Caricamento…</div>';
 
   const [risposte, risposteGeo, sessioni] = await Promise.all([
-    sbGet('/rest/v1/risposte?user_id=eq.'+currentUser.id+'&select=domanda_id,corretta,created_at,domande(categoria)', authToken),
-    sbGet('/rest/v1/risposte_geo?user_id=eq.'+currentUser.id+'&select=tipo,paese,entita,corretta,created_at', authToken),
+    csTutte('/rest/v1/risposte?user_id=eq.'+currentUser.id+'&select=domanda_id,corretta,created_at,domande(categoria)&order=id.asc'),
+    csTutte('/rest/v1/risposte_geo?user_id=eq.'+currentUser.id+'&select=tipo,paese,entita,corretta,created_at&order=id.asc'),
     sbGet('/rest/v1/sessioni_giornaliere?user_id=eq.'+currentUser.id+'&order=data.desc&limit=30', authToken)
   ]);
 
@@ -2903,8 +2903,8 @@ async function loadAdmin(tab) {
     }
     // Conta risposte per utente
     const [risposte, risposteGeo] = await Promise.all([
-      sbGet('/rest/v1/risposte?select=user_id,corretta', authToken),
-      sbGet('/rest/v1/risposte_geo?select=user_id,corretta', authToken)
+      csTutte('/rest/v1/risposte?select=user_id,corretta&order=id.asc'),
+      csTutte('/rest/v1/risposte_geo?select=user_id,corretta&order=id.asc')
     ]);
     const perUser = {};
     for (const r of [...(risposte||[]),...(risposteGeo||[])]) {
@@ -2943,8 +2943,8 @@ async function loadAdmin(tab) {
 
   if (tab === 'statistiche') {
     const [risposte, risposteGeo, profiles] = await Promise.all([
-      sbGet('/rest/v1/risposte?select=user_id,corretta,created_at,domande(categoria)', authToken),
-      sbGet('/rest/v1/risposte_geo?select=user_id,tipo,paese,entita,corretta,created_at', authToken),
+      csTutte('/rest/v1/risposte?select=user_id,corretta,created_at,domande(categoria)&order=id.asc'),
+      csTutte('/rest/v1/risposte_geo?select=user_id,tipo,paese,entita,corretta,created_at&order=id.asc'),
       sbGet('/rest/v1/profiles?select=id,username,stato,ultimo_accesso&order=username.asc', authToken)
     ]);
 
@@ -3003,8 +3003,8 @@ async function loadAdmin(tab) {
   if (tab === 'errori') {
     // Errori più frequenti di tutta la classe
     const [risposte, risposteGeo] = await Promise.all([
-      sbGet('/rest/v1/risposte?corretta=eq.false&select=domanda_id,domande(domanda,categoria)&limit=1000', authToken),
-      sbGet('/rest/v1/risposte_geo?corretta=eq.false&select=tipo,paese,entita&limit=1000', authToken)
+      csTutte('/rest/v1/risposte?corretta=eq.false&select=domanda_id,domande(domanda,categoria)&order=id.asc'),
+      csTutte('/rest/v1/risposte_geo?corretta=eq.false&select=tipo,paese,entita&order=id.asc')
     ]);
 
     // Conta errori per domanda
@@ -3222,8 +3222,8 @@ async function mostraDettaglioUtente(userId, username) {
   </div><div class="empty-state">Caricamento…</div>`;
 
   const [risposte, risposteGeo, sessioni] = await Promise.all([
-    sbGet(`/rest/v1/risposte?user_id=eq.${userId}&select=corretta,domande(categoria)`, authToken),
-    sbGet(`/rest/v1/risposte_geo?user_id=eq.${userId}&select=tipo,paese,entita,corretta`, authToken),
+    csTutte(`/rest/v1/risposte?user_id=eq.${userId}&select=corretta,domande(categoria)&order=id.asc`),
+    csTutte(`/rest/v1/risposte_geo?user_id=eq.${userId}&select=tipo,paese,entita,corretta&order=id.asc`),
     sbGet(`/rest/v1/sessioni_giornaliere?user_id=eq.${userId}&order=data.desc&limit=30`, authToken)
   ]);
 
@@ -5196,7 +5196,8 @@ async function csTutte(path) {
   const out = []; let off = 0;
   while (true) {
     const b = await sbGet(path + (path.includes('?') ? '&' : '?') + 'limit=1000&offset=' + off, authToken);
-    if (!Array.isArray(b) || !b.length) break;
+    if (!Array.isArray(b)) { if (off === 0) return b; throw new Error('Lettura parziale: ' + path); }
+    if (!b.length) break;
     out.push(...b); if (b.length < 1000) break; off += 1000;
   }
   return out;
@@ -5206,8 +5207,8 @@ function csCaricaStorico(forza) {
   csStoricoPromise = (async () => {
     const uid = currentUser.id;
     const [r, rg, sg] = await Promise.all([
-      csTutte('/rest/v1/risposte?user_id=eq.' + uid + '&select=domanda_id,corretta,created_at&order=created_at.asc'),
-      csTutte('/rest/v1/risposte_geo?user_id=eq.' + uid + '&select=tipo,paese,entita,corretta,created_at&order=created_at.asc'),
+      csTutte('/rest/v1/risposte?user_id=eq.' + uid + '&select=domanda_id,corretta,created_at&order=created_at.asc,id.asc'),
+      csTutte('/rest/v1/risposte_geo?user_id=eq.' + uid + '&select=tipo,paese,entita,corretta,created_at&order=created_at.asc,id.asc'),
       sbGet('/rest/v1/sessioni_giornaliere?user_id=eq.' + uid + '&select=data,risposte_tot,risposte_ok&order=data.desc&limit=400', authToken).catch(() => [])
     ]);
     const dom = new Map(), geo = new Map();
@@ -5261,7 +5262,8 @@ saveRisposta = function (id, ok) {
 };
 const _csSaveRispostaGeo = saveRispostaGeo;
 saveRispostaGeo = function (tipo, paese, entita, ok) {
-  if (csStorico && tipo !== 'domanda') { const k = tipo + '|' + paese + '|' + entita; if (!csStorico.geo.has(k)) csStorico.geo.set(k, []); csStorico.geo.get(k).push(!!ok); csStorico.nRisp++; if (ok) csStorico.nOk++; csAggiornaBadge(); }
+  if (csStorico && tipo !== 'domanda') { const k = tipo + '|' + paese + '|' + entita; if (!csStorico.geo.has(k)) csStorico.geo.set(k, []); csStorico.geo.get(k).push(!!ok); }
+  if (csStorico) { csStorico.nRisp++; if (ok) csStorico.nOk++; csAggiornaBadge(); }
   return _csSaveRispostaGeo(tipo, paese, entita, ok);
 };
 function csAggiornaBadge() { aggiornaBadgeErrori(csContaRipasso()); }
@@ -5318,6 +5320,15 @@ async function csCaricaDomande() {
   if (!supabaseLoaded && !supabaseLoading) await loadDomandeSupabase();
   while (supabaseLoading) await new Promise(r => setTimeout(r, 80));
 }
+// v2.91: se l'app torna in primo piano (magari dopo risposte date su un altro dispositivo), rilegge lo storico
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !currentUser || !authToken || !csStoricoPromise) return;
+  csCaricaStorico(true).then(() => {
+    csAggiornaBadge();
+    const h = document.getElementById('screen-home');
+    if (h && h.style.display !== 'none') csRenderHome();
+  });
+});
 function csPronto() { return Promise.all([csCaricaDomande(), csCaricaStorico()]); }
 
 // ── OGGI ──
@@ -5607,7 +5618,7 @@ async function csProfilo() {
   showScreen('profilo');
   const el = document.getElementById('profilo-content');
   el.innerHTML = '<div class="cs-vuoto">Caricamento…</div>';
-  await csCaricaStorico();
+  await csCaricaStorico(true);
   const p = currentProfile || {};
   const pct = csStorico.nRisp ? Math.round(100 * csStorico.nOk / csStorico.nRisp) : 0;
   const CH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
