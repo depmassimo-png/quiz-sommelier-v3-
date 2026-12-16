@@ -754,6 +754,10 @@ html .feedback.correct { background: var(--green-bg); }
 html .feedback.wrong { background: var(--red-bg); }
 html #spiegazione-box, html .feedback + div[style] { border-radius: 0 !important; border-left: 3px solid var(--notte); font-family: var(--serif); font-size: 15px !important; }
 
+/* v2.92: rimando alla pagina del sito in fondo alla spiegazione */
+.cs-spieg-link { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.cs-spieg-link:hover { text-decoration-thickness: 2px; }
+
 /* Rimandi a Calice e Sapere */
 html .cs-appro { border: 0; border-top: 2px solid #111; border-radius: 0; background: transparent; padding: 12px 0 4px; }
 html .cs-appro-h { font-family: var(--serif); font-style: italic; font-size: 15px; color: #555; }
@@ -1028,7 +1032,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.91</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.92</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -1422,7 +1426,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.91</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.92</span></div>
 </footer>
 
 <script>
@@ -2276,6 +2280,7 @@ function rispostaEsameVF() {
   if (!ok) document.getElementById(q.ok ? 'evf-V' : 'evf-F').classList.add('correct');
   q._rispostaCorretta = q.ok ? 'Vero' : 'Falso';
   q._spiegazione = q.sp || null;
+  q._link = q.ls || null;
   registraRispostaEsame(ok, q, fb);
 }
 
@@ -2296,7 +2301,8 @@ function rispostaEsameSM() {
     else if (!o.ok && sel) { el.classList.remove('selected'); el.classList.add('wrong'); chk.textContent='✗'; ok=false; }
   });
   q._rispostaCorretta = corrette.join(' / ');
-  q._spiegazione = null;
+  q._spiegazione = q.sp || null;
+  q._link = q.ls || null;
   const fb = document.getElementById('esame-feedback');
   registraRispostaEsame(ok, q, fb);
 }
@@ -2386,7 +2392,7 @@ function registraRispostaEsame(ok, q, fb) {
     if (q._src === 'teorica') {
       prodSessioneErrori.push({
         id: q.id, tipo: q.tipo, d: q.d,
-        ok: q.ok, sp: q.sp,
+        ok: q.ok, sp: q.sp, ls: q.ls || null,
         ops: q._optsShuffled || q.ops,
         categoria: q.categoria || 'Esame'
       });
@@ -2473,8 +2479,9 @@ function renderRiepilogoEsame(manual) {
       const rispostaHtml = e._rispostaCorretta
         ? `<div style="font-size:12px; color:var(--green-text); margin-top:4px">✓ Risposta corretta: <strong>${e._rispostaCorretta}</strong></div>`
         : '';
-      const spiegHtml = e._spiegazione
-        ? `<div style="font-size:12px; color:var(--blue-text); background:var(--blue-bg); padding:6px 10px; border-radius:var(--radius-md); margin-top:4px">${e._spiegazione}</div>`
+      const spiegCorpo = spiegazioneHtml(e._spiegazione, e._link);
+      const spiegHtml = spiegCorpo
+        ? `<div style="font-size:12px; color:var(--blue-text); background:var(--blue-bg); padding:6px 10px; border-radius:var(--radius-md); margin-top:4px">${spiegCorpo}</div>`
         : '';
       html += `<div style="padding:10px 12px; background:var(--red-bg); border-radius:var(--radius-md); border-left:3px solid var(--red-border);">
         <span style="font-size:13px; color:var(--red-text); font-weight:500">${e.d}</span>
@@ -2512,7 +2519,7 @@ async function ripassaTab(tab) {
 
     // Carica errori domande teoriche
     const risposte = await sbGet(
-      '/rest/v1/risposte?user_id=eq.'+currentUser.id+'&corretta=eq.false&select=domanda_id,created_at,domande(id,domanda,tipo,risposta_corretta,spiegazione,categoria)',
+      '/rest/v1/risposte?user_id=eq.'+currentUser.id+'&corretta=eq.false&select=domanda_id,created_at,domande(id,domanda,tipo,risposta_corretta,spiegazione,link_sito,categoria)',
       authToken
     );
     const seen = new Set();
@@ -2528,7 +2535,7 @@ async function ripassaTab(tab) {
         }
         erroriStorici.push({
           id: d.id, tipo: d.tipo, d: d.domanda,
-          ok: d.risposta_corretta, sp: d.spiegazione,
+          ok: d.risposta_corretta, sp: d.spiegazione, ls: d.link_sito || null,
           ops, categoria: d.categoria
         });
       }
@@ -3945,7 +3952,7 @@ async function loadDomandeSupabase() {
       if (!DB_PRODUZIONE[d.categoria]) {
         DB_PRODUZIONE[d.categoria] = { tipo: 'misto', domande: [] };
       }
-      const item = { id: d.id, tipo: d.tipo, d: d.domanda, ok: d.risposta_corretta, sp: d.spiegazione };
+      const item = { id: d.id, tipo: d.tipo, d: d.domanda, ok: d.risposta_corretta, sp: d.spiegazione, ls: d.link_sito || null };
       if (d.tipo === 'sm') {
         item.ops = (opzMap[d.id] || []).map(op => ({ t: op.testo, ok: op.corretta }));
       }
@@ -3994,7 +4001,7 @@ function renderProduzioneQuiz() {
 function renderVF(panel, q) {
   const total=DB_PRODUZIONE[prodCategoria].domande.length;
   const prog=`<span class="prog-badge">${total-prodQueue.length} / ${total}</span>`;
-  currentOptions={tipo:'vf', ok:q.ok, sp:q.sp||null, domanda_id:q.id||null};
+  currentOptions={tipo:'vf', ok:q.ok, sp:q.sp||null, ls:q.ls||null, domanda_id:q.id||null};
   // Evidenzia termini glossario in modo asincrono
   const testoBase = q.d;
   panel.innerHTML=`
@@ -4024,31 +4031,40 @@ function checkVF() {
   else{elF.classList.add('correct');if(userV===true)elV.classList.add('wrong');}
   if(userV===null){correct===true?elV.classList.replace('correct','missed'):elF.classList.replace('correct','missed');}
   const ok=userV===correct&&userV!==null;
-  // Show spiegazione if available
-  if (currentOptions.sp) {
-    const box = document.getElementById('spiegazione-box');
-    if (box) {
-      box.style.display = 'block';
-      const icon = '';
-      const label = ok ? '<strong>Esatto!</strong> ' : '<strong>Risposta corretta:</strong> ';
-      box.innerHTML = label + currentOptions.sp;
-    } else {
-      // Aggiungi spiegazione dopo il feedback
-      const fb = document.getElementById('feedback');
-      if (fb) {
-        const sp = document.createElement('div');
-        sp.style.cssText = 'font-size:13px;padding:9px 13px;border-radius:var(--radius-md);background:var(--blue-bg);color:var(--blue-text);line-height:1.6;margin-top:8px';
-        sp.innerHTML = (ok ? '<strong>Esatto!</strong> ' : '<strong>Risposta corretta:</strong> ') + currentOptions.sp;
-        fb.after(sp);
-      }
-    }
-  }
+  mostraSpiegazione(ok);
   feedback(ok);
+}
+
+// v2.92: spiegazione con il rimando alla pagina di Calice e Sapere che contiene la teoria
+function linkSitoHtml(ls) {
+  if (!ls || typeof ls !== 'string' || ls.charAt(0) !== '/') return '';
+  return '<a class="cs-spieg-link" href="' + CS_URL + csEsc(ls) + '" target="_blank" rel="noopener">Tutti i dettagli li trovi qui \u2192</a>';
+}
+function spiegazioneHtml(sp, ls) {
+  const link = linkSitoHtml(ls);
+  if (!sp && !link) return '';
+  return (sp || '') + (sp && link ? '<br>' : '') + link;
+}
+function mostraSpiegazione(ok) {
+  if (!currentOptions) return;
+  const corpo = spiegazioneHtml(currentOptions.sp, currentOptions.ls);
+  if (!corpo) return;
+  const label = ok ? '<strong>Esatto!</strong> ' : '<strong>Risposta corretta:</strong> ';
+  const box = document.getElementById('spiegazione-box');
+  if (box) { box.style.display = 'block'; box.innerHTML = label + corpo; return; }
+  const fb = document.getElementById('feedback');
+  if (!fb) return;
+  const prev = document.getElementById('spiegazione-inline'); if (prev) prev.remove();
+  const el = document.createElement('div');
+  el.id = 'spiegazione-inline';
+  el.style.cssText = 'font-size:13px;padding:9px 13px;border-radius:var(--radius-md);background:var(--blue-bg);color:var(--blue-text);line-height:1.6;margin-top:8px';
+  el.innerHTML = label + corpo;
+  fb.after(el);
 }
 
 function renderSM(panel, q) {
   const opts=shuffle(q.ops.map(o=>({...o})));
-  currentOptions={tipo:'sm', opts, domanda_id:q.id||null};
+  currentOptions={tipo:'sm', opts, sp:q.sp||null, ls:q.ls||null, domanda_id:q.id||null};
   selectedOpts={multi:new Set()};
   const nOk=q.ops.filter(o=>o.ok).length;
   const hint=nOk>1?`<span class="prog-badge">(${nOk} risposte corrette)</span>`:'';
@@ -4081,6 +4097,7 @@ function checkSM(){
     else if(o.ok&&!sel){el.classList.add('missed');chk.textContent='✓';ok=false;}
     else if(!o.ok&&sel){el.classList.remove('selected');el.classList.add('wrong');chk.textContent='✗';ok=false;}
   });
+  mostraSpiegazione(ok);
   feedback(ok);
 }
 
@@ -4764,6 +4781,7 @@ feedback = function(ok) {
         d: domandaText,
         ok: currentOptions.ok,
         sp: currentOptions.sp,
+        ls: currentOptions.ls || null,
         ops: currentOptions.opts,
         categoria: prodCategoria
       });
@@ -5035,7 +5053,8 @@ function aggiungiLinkCalice(ok) {
     const disegna = voci => {
       if (turno !== _csTurno) return;          // l'utente è già andato avanti
       const old = document.getElementById('cs-approfondisci'); if (old) old.remove();
-      const sugg = csSuggerisci(ctx, voci, 3);
+      const giaLinkata = (currentOptions && currentOptions.ls) || null;
+      const sugg = csSuggerisci(ctx, voci, 4).filter(v => v.href !== giaLinkata).slice(0, 3);
       if (!sugg.length) return;
       panel.insertAdjacentHTML('beforeend', csBoxHtml(titolo, sugg, 'cs-approfondisci'));
     };
@@ -5568,8 +5587,8 @@ ripassaTab = async function (tab) {
   csStorico.dom.forEach((h, id) => { if (!csDaRipassare(h)) return; if (indice.has(id)) erroriStorici.push(indice.get(id)); else mancanti.push(id); });
   if (mancanti.length) {
     try {
-      const righe = await sbGet('/rest/v1/domande?id=in.(' + mancanti.slice(0, 200).join(',') + ')&select=id,domanda,tipo,risposta_corretta,spiegazione,categoria,opzioni(testo,corretta,ordine)', authToken);
-      for (const d of (righe || [])) erroriStorici.push({ id: d.id, tipo: d.tipo, d: d.domanda, ok: d.risposta_corretta, sp: d.spiegazione, categoria: d.categoria,
+      const righe = await sbGet('/rest/v1/domande?id=in.(' + mancanti.slice(0, 200).join(',') + ')&select=id,domanda,tipo,risposta_corretta,spiegazione,link_sito,categoria,opzioni(testo,corretta,ordine)', authToken);
+      for (const d of (righe || [])) erroriStorici.push({ id: d.id, tipo: d.tipo, d: d.domanda, ok: d.risposta_corretta, sp: d.spiegazione, ls: d.link_sito || null, categoria: d.categoria,
         ops: (d.opzioni || []).sort((a, b) => a.ordine - b.ordine).map(o => ({ t: o.testo, ok: o.corretta })) });
     } catch (e) { console.warn('Domande da ripassare non trovate', e); }
   }
