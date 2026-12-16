@@ -1032,7 +1032,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.92</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.95</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -1085,7 +1085,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <div class="field"><label>Email</label><input type="email" id="reg-email" placeholder="la-tua@email.com"></div>
       <div class="field"><label>Password</label><input type="password" id="reg-pwd" placeholder="min. 6 caratteri" autocomplete="new-password"></div>
       <div class="field"><label>Conferma password</label><input type="password" id="reg-pwd2" placeholder="ripeti la password" autocomplete="new-password"></div>
-      <div class="field"><label>Codice classe</label><input type="text" id="reg-code" placeholder="SOMMELIER2026"></div>
+      <div class="field"><label>Codice di accesso</label><input type="text" id="reg-code" placeholder="il codice che hai ricevuto" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="field-hint" style="font-size:.85em;opacity:.8;margin-top:.35rem;line-height:1.4">Non hai il codice? Scrivi a <a href="mailto:sommelier@caliceesapere.it?subject=Codice%20di%20accesso%20Quiz%20Sommelier">sommelier@caliceesapere.it</a> oppure commenta QUIZ sotto il reel di <a href="https://www.instagram.com/calice_e_sapere/" target="_blank" rel="noopener">@calice_e_sapere</a>: te lo mandiamo in DM.</div></div>
       <div class="auth-err" id="reg-err"></div>
       <div class="auth-ok"  id="reg-ok"></div>
       <button class="btn-full" id="reg-btn" onclick="doRegister()">Registrati</button>
@@ -1426,14 +1426,13 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.92</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.95</span></div>
 </footer>
 
 <script>
 const APP_VERSION = '2.75';
 const SUPABASE_URL = 'https://ypqgmwcrnhxfdfkfjivc.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlwcWdtd2Nybmh4ZmRma2ZqaXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4MjM3MTcsImV4cCI6MjA5NDM5OTcxN30.gOVk3CjeT20MeZORLUFvL4Jd1FXJJSSRczUmUUANxXY';
-const CODICE_CLASSE = 'SOMMELIER2026';
 
 window.onerror = function(msg, src, line, col, err) {
   console.error('GLOBAL ERROR:', msg, 'at', src, 'line', line);
@@ -1525,14 +1524,25 @@ async function doRegister() {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return errore('Indirizzo email non valido.');
   if (pwd.length < 6) return errore('La password deve essere di almeno 6 caratteri.');
   if (pwd !== pwd2)   return errore('Le password non coincidono.');
-  if (code !== CODICE_CLASSE) return errore('Codice classe non valido.');
 
   btn.disabled = true; btn.textContent = 'Registrazione…';
+  // v2.93-2.94: il codice di accesso lo controlla il database (non è più scritto nella pagina)
+  try {
+    const rc = await fetch(SUPABASE_URL + '/rest/v1/rpc/verifica_codice_accesso', {
+      method:'POST', headers: {'apikey': SUPABASE_KEY, 'Authorization':'Bearer ' + SUPABASE_KEY, 'Content-Type':'application/json'},
+      body: JSON.stringify({p_codice: code})
+    });
+    if (rc.ok && (await rc.json()) !== true) {
+      btn.disabled = false; btn.textContent = 'Registrati';
+      return errore('Codice di accesso non valido. Per riceverlo scrivi a sommelier@caliceesapere.it.');
+    }
+  } catch (e) { /* in caso di problemi decide comunque il database alla registrazione */ }
+
   let data = {};
   try {
     const res = await fetch(SUPABASE_URL + '/auth/v1/signup?redirect_to=' + encodeURIComponent(urlPagina()), {
       method:'POST', headers: {'apikey': SUPABASE_KEY, 'Content-Type':'application/json'},
-      body: JSON.stringify({email, password:pwd, data:{username, ruolo:'studente'}})
+      body: JSON.stringify({email, password:pwd, data:{username, ruolo:'studente', codice:code}})
     });
     data = await res.json();
   } catch (e) { data = { msg: 'Connessione non riuscita, riprova.' }; }
@@ -1540,6 +1550,7 @@ async function doRegister() {
 
   const msg = data.error_description || data.msg || data.error;
   if (msg && !data.id && !data.user) {
+    if (/codice di accesso|database error saving new user/i.test(msg)) return errore('Codice di accesso non valido. Per riceverlo scrivi a sommelier@caliceesapere.it.');
     return errore(/already registered|already exists/i.test(msg) ? 'Esiste già un account con questa email.' : msg);
   }
   // Conferma email disattivata su Supabase: l'utente è già dentro
@@ -1698,7 +1709,9 @@ async function initApp() {
   document.getElementById('main-panel').innerHTML =
     '<div class="empty-state"><div class="empty-icon">⏳</div>Caricamento dati…</div>';
   loadGeoSupabase().then(() => {
-    if (geoAttivo) {
+    if (geoAttivo && !geoLoaded) {
+      geoNonDisponibile();
+    } else if (geoAttivo) {
       DB = DB_ITALIA; country='italia'; sezione='italia';
       buildIndexes(); renderTabs(); populateSelect();
       document.getElementById('main-panel').innerHTML =
@@ -3388,24 +3401,49 @@ let DB_ITALIA = null;
 let DB_FRANCIA = null;
 let geoLoaded = false;
 let geoLoading = false;
+let geoPromise = null;
 
-async function loadGeoSupabase() {
-  if (geoLoaded || geoLoading) return;
+// v2.95: chi chiama mentre il caricamento è in corso aspetta lo stesso caricamento
+// (prima riceveva subito una promessa risolta, con i dati ancora vuoti);
+// se il caricamento fallisce si può riprovare.
+function loadGeoSupabase() {
+  if (geoLoaded) return Promise.resolve();
+  if (!geoPromise) geoPromise = _caricaGeo().finally(() => { geoPromise = null; });
+  return geoPromise;
+}
+
+// v2.95: messaggio chiaro quando regioni e vitigni non si caricano
+function geoNonDisponibile() {
+  const p = document.getElementById('main-panel');
+  if (p) p.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div>'
+    + 'Non riesco a caricare regioni e vitigni. Controlla la connessione e '
+    + '<a href="#" onclick="location.reload();return false">riprova</a>.</div>';
+}
+
+async function _caricaGeo() {
   geoLoading = true;
   try {
     const h = sbHeaders(authToken);
     const base = SUPABASE_URL + '/rest/v1';
 
+    // v2.95: una risposta di errore (rete, permessi) interrompe il caricamento invece di passare dati sbagliati
+    const leggiGeo = async (url, headers) => {
+      const res = await fetch(url, {headers});
+      const j = await res.json();
+      if (!res.ok || !Array.isArray(j)) throw new Error('Risposta non valida da ' + url.split('/rest/v1/')[1]);
+      return j;
+    };
+
     // Fetch all tables in parallel
     const [rPaesi, rRegioni, rDocg, rAreali, rVitigni, rVR, rVD, rAV] = await Promise.all([
-      fetch(base+'/paesi?select=*', {headers:h}).then(r=>r.json()),
-      fetch(base+'/regioni?select=*', {headers:h}).then(r=>r.json()),
-      fetch(base+'/docg?select=*', {headers:h}).then(r=>r.json()),
-      fetch(base+'/areali?select=*', {headers:h}).then(r=>r.json()),
-      fetch(base+'/vitigni?select=*', {headers:h}).then(r=>r.json()),
-      fetch(base+'/vitigni_regioni?select=*', {headers:h}).then(r=>r.json()),
-      fetch(base+'/vitigni_docg?select=*', {headers:h}).then(r=>r.json()),
-      fetch(base+'/areali_vitigni?select=*', {headers:h}).then(r=>r.json()),
+      leggiGeo(base+'/paesi?select=*', h),
+      leggiGeo(base+'/regioni?select=*', h),
+      leggiGeo(base+'/docg?select=*', h),
+      leggiGeo(base+'/areali?select=*', h),
+      leggiGeo(base+'/vitigni?select=*', h),
+      leggiGeo(base+'/vitigni_regioni?select=*', h),
+      leggiGeo(base+'/vitigni_docg?select=*', h),
+      leggiGeo(base+'/areali_vitigni?select=*', h),
     ]);
 
     // Index by id
@@ -3582,6 +3620,7 @@ function setCountry(c) {
   if (!geoLoaded) {
     panel.innerHTML='<div class="empty-state"><div class="empty-icon">⏳</div>Caricamento dati…</div>';
     loadGeoSupabase().then(() => {
+      if (!geoLoaded) return geoNonDisponibile();
       DB = c==='italia' ? DB_ITALIA : DB_FRANCIA;
       buildIndexes(); renderTabs(); populateSelect();
       selected=''; document.getElementById('main-select').value='';
@@ -4232,6 +4271,7 @@ document.getElementById('main-panel').innerHTML =
   '<div class="empty-state"><div class="empty-icon">⏳</div>Caricamento dati…</div>';
 
 loadGeoSupabase().then(() => {
+  if (!geoLoaded) return;   // v2.95: prima dell'accesso i dati possono mancare; si ricaricano dopo il login
   DB = DB_ITALIA;
   country = 'italia';
   buildIndexes();
@@ -5527,7 +5567,7 @@ function csAvviaGeo(paese, m) {
   if (mode !== m) setMode(m);
   // Parte subito con una voce a caso; resta possibile sceglierne un'altra dall'elenco
   const avvia = () => { if (!selected && sezione === paese) nextQ(); };
-  if (geoLoaded) setTimeout(avvia, 0); else loadGeoSupabase().then(() => setTimeout(avvia, 50));
+  if (geoLoaded) setTimeout(avvia, 0); else loadGeoSupabase().then(() => { if (geoLoaded) setTimeout(avvia, 50); else geoNonDisponibile(); });
 }
 // Nel quiz il nome della categoria compare pulito (senza emoji né minuscola iniziale)
 const _csRenderProduzioneQuiz = renderProduzioneQuiz;
