@@ -1032,7 +1032,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.95</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.96</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -1046,7 +1046,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
 <!-- AUTH SCREENS (hidden by default) -->
 <div id="screen-login" style="display:none; width:100%; padding-top:2rem;">
   <div class="auth-wrap">
-    <picture class="cs-illu"><source srcset="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.avif" type="image/avif"><img src="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.jpg" alt="Illustrazione di Calice e Sapere: una scrivania di studio con libri, schede e un calice di rosso davanti a una finestra sulla vigna" width="1200" height="900"></picture>
+    <picture class="cs-illu"><source srcset="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.avif" type="image/avif"><img src="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.jpg" alt="Illustrazione di Calice e Sapere: una scrivania di studio con libri, schede e un calice di rosso davanti a una finestra sulla vigna" width="1200" height="900" loading="lazy" decoding="async"></picture>
     <header class="auth-head">
       <svg class="cs-glass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2A4.4 4.4 0 0 1 12 12.2a4.4 4.4 0 0 1-4.4-4L7 3z"/><path d="M7.4 6.5h9.2"/><path d="M12 12.2V20"/><path d="M8.5 20.5h7"/></svg>
       <div class="cs-eyebrow"><a href="https://caliceesapere.it" target="_blank" rel="noopener">Calice e Sapere</a> · Allenamento all'esame</div>
@@ -1062,8 +1062,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <div class="auth-link">Non hai un account? <a onclick="showScreen('register')">Registrati</a></div>
     </div>
     <div class="auth-quote">
-      <img src="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagineCorso.png"
-           alt="Anche il più smemorato, se insiste, può ricordare le cose!">
+      <!-- v2.96: tolta l'immagine da 2,9 MB: il riquadro è nascosto dal tema, ma il browser la scaricava lo stesso -->
       <p>La costanza affina la memoria come un grande vino.</p>
     </div>
     <div class="auth-back"><a href="https://caliceesapere.it" target="_blank" rel="noopener">← Torna a caliceesapere.it</a></div>
@@ -1072,7 +1071,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
 
 <div id="screen-register" style="display:none; width:100%; padding-top:2rem;">
   <div class="auth-wrap">
-    <picture class="cs-illu"><source srcset="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.avif" type="image/avif"><img src="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.jpg" alt="Illustrazione di Calice e Sapere: una scrivania di studio con libri, schede e un calice di rosso davanti a una finestra sulla vigna" width="1200" height="900"></picture>
+    <picture class="cs-illu"><source srcset="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.avif" type="image/avif"><img src="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.jpg" alt="Illustrazione di Calice e Sapere: una scrivania di studio con libri, schede e un calice di rosso davanti a una finestra sulla vigna" width="1200" height="900" loading="lazy" decoding="async"></picture>
     <header class="auth-head">
       <svg class="cs-glass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2A4.4 4.4 0 0 1 12 12.2a4.4 4.4 0 0 1-4.4-4L7 3z"/><path d="M7.4 6.5h9.2"/><path d="M12 12.2V20"/><path d="M8.5 20.5h7"/></svg>
       <div class="cs-eyebrow"><a href="https://caliceesapere.it" target="_blank" rel="noopener">Calice e Sapere</a> · Allenamento all'esame</div>
@@ -1097,7 +1096,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
 <!-- v2.84: dopo la registrazione, o se l'email non è ancora confermata -->
 <div id="screen-conferma" style="display:none; width:100%; padding-top:2rem;">
   <div class="auth-wrap">
-    <picture class="cs-illu"><source srcset="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.avif" type="image/avif"><img src="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.jpg" alt="Illustrazione di Calice e Sapere: una scrivania di studio con libri, schede e un calice di rosso davanti a una finestra sulla vigna" width="1200" height="900"></picture>
+    <picture class="cs-illu"><source srcset="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.avif" type="image/avif"><img src="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.jpg" alt="Illustrazione di Calice e Sapere: una scrivania di studio con libri, schede e un calice di rosso davanti a una finestra sulla vigna" width="1200" height="900" loading="lazy" decoding="async"></picture>
     <header class="auth-head">
       <svg class="cs-glass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2A4.4 4.4 0 0 1 12 12.2a4.4 4.4 0 0 1-4.4-4L7 3z"/><path d="M7.4 6.5h9.2"/><path d="M12 12.2V20"/><path d="M8.5 20.5h7"/></svg>
       <div class="cs-eyebrow"><a href="https://caliceesapere.it" target="_blank" rel="noopener">Calice e Sapere</a> · Allenamento all'esame</div>
@@ -1119,7 +1118,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
 <!-- v2.84: aperto dal link nell'email di conferma -->
 <div id="screen-link" style="display:none; width:100%; padding-top:2rem;">
   <div class="auth-wrap">
-    <picture class="cs-illu"><source srcset="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.avif" type="image/avif"><img src="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.jpg" alt="Illustrazione di Calice e Sapere: una scrivania di studio con libri, schede e un calice di rosso davanti a una finestra sulla vigna" width="1200" height="900"></picture>
+    <picture class="cs-illu"><source srcset="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.avif" type="image/avif"><img src="https://depmassimo-png.github.io/quiz-sommelier-v3-/immagini/quiz.jpg" alt="Illustrazione di Calice e Sapere: una scrivania di studio con libri, schede e un calice di rosso davanti a una finestra sulla vigna" width="1200" height="900" loading="lazy" decoding="async"></picture>
     <header class="auth-head">
       <svg class="cs-glass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-.6 5.2A4.4 4.4 0 0 1 12 12.2a4.4 4.4 0 0 1-4.4-4L7 3z"/><path d="M7.4 6.5h9.2"/><path d="M12 12.2V20"/><path d="M8.5 20.5h7"/></svg>
       <div class="cs-eyebrow"><a href="https://caliceesapere.it" target="_blank" rel="noopener">Calice e Sapere</a> · Allenamento all'esame</div>
@@ -1426,7 +1425,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.95</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.96</span></div>
 </footer>
 
 <script>
@@ -1474,6 +1473,120 @@ async function sbPatch(path, body, token) {
     body: JSON.stringify(body)
   });
   return r.json();
+}
+
+// v2.96: legge tutte le righe di una tabella a blocchi da 1000.
+// Il primo blocco dice quante righe ci sono in tutto; gli altri blocchi partono
+// tutti insieme invece che uno dopo l'altro. Se qualcosa va storto lancia un errore
+// (meglio nessun dato che dati a metà).
+async function sbTutte(path, token) {
+  const PAG = 1000;
+  const sep = path.includes('?') ? '&' : '?';
+  const leggi = async (off, conta) => {
+    const h = sbHeaders(token);
+    if (conta) h['Prefer'] = 'count=exact';
+    const r = await fetch(SUPABASE_URL + path + sep + 'limit=' + PAG + '&offset=' + off, { headers: h });
+    const j = await r.json();
+    if (!r.ok || !Array.isArray(j)) throw new Error('Lettura non riuscita: ' + path.split('?')[0]);
+    return { righe: j, r };
+  };
+  const primo = await leggi(0, true);
+  const out = primo.righe;
+  if (out.length < PAG) return out;
+  const tot = parseInt(((primo.r.headers.get('content-range') || '').split('/')[1]) || '', 10);
+  if (isFinite(tot)) {
+    const offs = [];
+    for (let o = PAG; o < tot; o += PAG) offs.push(o);
+    // al massimo 6 blocchi alla volta, per non intasare il database
+    for (let i = 0; i < offs.length; i += 6) {
+      const blocchi = await Promise.all(offs.slice(i, i + 6).map(o => leggi(o, false)));
+      for (const b of blocchi) out.push(...b.righe);
+    }
+    return out;
+  }
+  // Totale non disponibile: si torna a leggere un blocco dopo l'altro
+  for (let o = PAG; ; o += PAG) {
+    const b = (await leggi(o, false)).righe;
+    out.push(...b);
+    if (b.length < PAG) return out;
+  }
+}
+
+// v2.96: copia sul dispositivo (IndexedDB) di domande, regioni e vitigni.
+// All'apertura l'app parte subito dalla copia e intanto, senza far aspettare,
+// controlla se sul database ci sono novità. La copia si cancella all'uscita.
+const QS_CACHE_DB = 'quizsommelier-cache';
+const QS_CACHE_VER = 1;
+let _qsIdbP = null;
+function qsIdb() {
+  if (!_qsIdbP) _qsIdbP = new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error('IndexedDB non disponibile'));
+    const r = indexedDB.open(QS_CACHE_DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.onblocked = () => rej(new Error('IndexedDB bloccato'));
+  }).catch(e => { _qsIdbP = null; throw e; });
+  return _qsIdbP;
+}
+async function qsCacheLeggi(chiave) {
+  try {
+    const db = await qsIdb();
+    const v = await new Promise(res => {
+      const q = db.transaction('kv').objectStore('kv').get(chiave);
+      q.onsuccess = () => res(q.result || null); q.onerror = () => res(null);
+    });
+    return (v && v.ver === QS_CACHE_VER) ? v : null;
+  } catch (e) { return null; }
+}
+async function qsCacheScrivi(chiave, dati, firma) {
+  try {
+    const db = await qsIdb();
+    await new Promise(res => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put({ ver: QS_CACHE_VER, t: Date.now(), firma, dati }, chiave);
+      tx.oncomplete = res; tx.onerror = res; tx.onabort = res;
+    });
+  } catch (e) { /* senza copia si continua a leggere dal database */ }
+}
+async function qsCacheSvuota() {
+  try {
+    const db = await qsIdb();
+    await new Promise(res => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').clear();
+      tx.oncomplete = res; tx.onerror = res; tx.onabort = res;
+    });
+  } catch (e) {}
+}
+// Impronta veloce del contenuto, per capire se i dati sono cambiati
+function qsFirma(dati) {
+  const s = JSON.stringify(dati);
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return s.length + ':' + (h >>> 0).toString(36);
+}
+// Parte dalla copia sul dispositivo se c'è (e poi la aggiorna in background),
+// altrimenti scarica dal database. applica() riceve i dati grezzi.
+async function qsCachePrima(chiave, scarica, applica) {
+  const c = await qsCacheLeggi(chiave);
+  if (c) {
+    await applica(c.dati, true);
+    (async () => {
+      try {
+        const nuovi = await scarica();
+        const f = qsFirma(nuovi);
+        if (f === c.firma) { qsCacheScrivi(chiave, c.dati, c.firma); return; }
+        await qsCacheScrivi(chiave, nuovi, f);
+        if (authToken) await applica(nuovi, false);
+        console.log('Copia sul dispositivo aggiornata:', chiave);
+      } catch (e) { console.warn('Aggiornamento in background non riuscito (' + chiave + ')', e); }
+    })();
+    return;
+  }
+  const nuovi = await scarica();
+  await applica(nuovi, false);
+  qsCacheScrivi(chiave, nuovi, qsFirma(nuovi));
 }
 
 // ── Auth ────────────────────────────────────────
@@ -2740,6 +2853,8 @@ async function azzeraStatistiche() {
 
   erroriStorici = []; erroriStoriciGeo = [];
   prodSessioneErrori = []; sessioneErroriGeo = [];
+  // v2.96: dopo l'azzeramento lo storico si rilegge per intero
+  if (currentUser) { csGrezzo = null; csCaricaStorico(true).then(() => { if (typeof csAggiornaBadge === 'function') csAggiornaBadge(); }); }
   prodSessioneTot = 0;
   aggiornaBadgeErrori(0);
   el.innerHTML = '<div class="empty-state"><div class="empty-icon">✅</div>Storico azzerato con successo.</div>';
@@ -3408,7 +3523,10 @@ let geoPromise = null;
 // se il caricamento fallisce si può riprovare.
 function loadGeoSupabase() {
   if (geoLoaded) return Promise.resolve();
-  if (!geoPromise) geoPromise = _caricaGeo().finally(() => { geoPromise = null; });
+  // v2.96: regioni e vitigni dalla copia sul dispositivo se c'è (aggiornata in background)
+  if (!geoPromise) geoPromise = qsCachePrima('geo', scaricaGeoGrezzi, grezzi => _caricaGeo(grezzi))
+    .catch(e => console.error('Errore caricamento geo:', e))
+    .finally(() => { geoPromise = null; });
   return geoPromise;
 }
 
@@ -3420,31 +3538,32 @@ function geoNonDisponibile() {
     + '<a href="#" onclick="location.reload();return false">riprova</a>.</div>';
 }
 
-async function _caricaGeo() {
+async function scaricaGeoGrezzi() {
+  const h = sbHeaders(authToken);
+  const base = SUPABASE_URL + '/rest/v1';
+  // v2.95: una risposta di errore (rete, permessi) interrompe il caricamento invece di passare dati sbagliati
+  const leggiGeo = async (url, headers) => {
+    const res = await fetch(url, {headers});
+    const j = await res.json();
+    if (!res.ok || !Array.isArray(j)) throw new Error('Risposta non valida da ' + url.split('/rest/v1/')[1]);
+    return j;
+  };
+  return Promise.all([
+    leggiGeo(base+'/paesi?select=*', h),
+    leggiGeo(base+'/regioni?select=*', h),
+    leggiGeo(base+'/docg?select=*', h),
+    leggiGeo(base+'/areali?select=*', h),
+    leggiGeo(base+'/vitigni?select=*', h),
+    leggiGeo(base+'/vitigni_regioni?select=*', h),
+    leggiGeo(base+'/vitigni_docg?select=*', h),
+    leggiGeo(base+'/areali_vitigni?select=*', h),
+  ]);
+}
+
+async function _caricaGeo(grezzi) {
   geoLoading = true;
   try {
-    const h = sbHeaders(authToken);
-    const base = SUPABASE_URL + '/rest/v1';
-
-    // v2.95: una risposta di errore (rete, permessi) interrompe il caricamento invece di passare dati sbagliati
-    const leggiGeo = async (url, headers) => {
-      const res = await fetch(url, {headers});
-      const j = await res.json();
-      if (!res.ok || !Array.isArray(j)) throw new Error('Risposta non valida da ' + url.split('/rest/v1/')[1]);
-      return j;
-    };
-
-    // Fetch all tables in parallel
-    const [rPaesi, rRegioni, rDocg, rAreali, rVitigni, rVR, rVD, rAV] = await Promise.all([
-      leggiGeo(base+'/paesi?select=*', h),
-      leggiGeo(base+'/regioni?select=*', h),
-      leggiGeo(base+'/docg?select=*', h),
-      leggiGeo(base+'/areali?select=*', h),
-      leggiGeo(base+'/vitigni?select=*', h),
-      leggiGeo(base+'/vitigni_regioni?select=*', h),
-      leggiGeo(base+'/vitigni_docg?select=*', h),
-      leggiGeo(base+'/areali_vitigni?select=*', h),
-    ]);
+    const [rPaesi, rRegioni, rDocg, rAreali, rVitigni, rVR, rVD, rAV] = grezzi;
 
     // Index by id
     const paesiById   = Object.fromEntries(rPaesi.map(p=>[p.id,p]));
@@ -3949,61 +4068,53 @@ async function loadDomandeSupabase() {
   }
   supabaseLoading = true;
   try {
-    // Carica tutte le domande con paginazione (Supabase limita a 1000 righe per request)
-    const domande = [];
-    let offset = 0;
-    while (true) {
-      const batch = await sbGet('/rest/v1/domande?select=*,livello&order=categoria,id&limit=1000&offset=' + offset, authToken);
-      if (!batch || !batch.length) break;
-      domande.push(...batch);
-      if (batch.length < 1000) break;
-      offset += 1000;
-    }
-
-    // Carica tutte le opzioni con paginazione
-    const opzioni = [];
-    offset = 0;
-    while (true) {
-      const batch = await sbGet('/rest/v1/opzioni?select=*&order=domanda_id,ordine&limit=1000&offset=' + offset, authToken);
-      if (!batch || !batch.length) break;
-      opzioni.push(...batch);
-      if (batch.length < 1000) break;
-      offset += 1000;
-    }
-    console.log('Domande caricate:', domande.length, '— Opzioni caricate:', opzioni.length);
-
-    // Mappa opzioni per domanda_id
-    const opzMap = {};
-    for (const op of opzioni) {
-      if (!opzMap[op.domanda_id]) opzMap[op.domanda_id] = [];
-      opzMap[op.domanda_id].push(op);
-    }
-
-    // Carica i livelli attivi dalla configurazione (funzione dedicata)
-    await caricaLivelliAttivi();
-
-    // Costruisce DB_PRODUZIONE filtrando per livello attivo
-    DB_PRODUZIONE = {};
-    let escluse = 0;
-    for (const d of domande) {
-      const liv = (d.livello == null) ? 1 : Number(d.livello);
-      if (!LIVELLI_ATTIVI.includes(liv)) { escluse++; continue; }
-      if (!DB_PRODUZIONE[d.categoria]) {
-        DB_PRODUZIONE[d.categoria] = { tipo: 'misto', domande: [] };
-      }
-      const item = { id: d.id, tipo: d.tipo, d: d.domanda, ok: d.risposta_corretta, sp: d.spiegazione, ls: d.link_sito || null };
-      if (d.tipo === 'sm') {
-        item.ops = (opzMap[d.id] || []).map(op => ({ t: op.testo, ok: op.corretta }));
-      }
-      DB_PRODUZIONE[d.categoria].domande.push(item);
-    }
-    supabaseLoaded = true;
-    console.log('Supabase: caricate', domande.length, 'domande, livelli attivi', LIVELLI_ATTIVI.join(','),
-                '-', escluse, 'escluse,', Object.keys(DB_PRODUZIONE).length, 'categorie visibili');
+    // v2.96: livelli attivi letti in parallelo; domande e opzioni dalla copia sul
+    // dispositivo se c'è, altrimenti dal database con i blocchi in parallelo.
+    const livelli = caricaLivelliAttivi();
+    await qsCachePrima('domande', scaricaDomandeGrezze, async (dati) => {
+      await livelli;
+      costruisciDomande(dati);
+    });
   } catch(e) {
     console.error('Errore caricamento Supabase:', e);
   }
   supabaseLoading = false;
+}
+
+// Solo le colonne che servono all'app
+async function scaricaDomandeGrezze() {
+  const [domande, opzioni] = await Promise.all([
+    sbTutte('/rest/v1/domande?select=id,categoria,tipo,domanda,risposta_corretta,spiegazione,link_sito,livello&order=categoria,id', authToken),
+    sbTutte('/rest/v1/opzioni?select=domanda_id,testo,corretta,ordine&order=domanda_id,ordine,id', authToken)
+  ]);
+  if (!domande.length) throw new Error('Nessuna domanda ricevuta');
+  console.log('Domande caricate:', domande.length, '— Opzioni caricate:', opzioni.length);
+  return { domande, opzioni };
+}
+
+// Costruisce DB_PRODUZIONE filtrando per livello attivo
+function costruisciDomande({ domande, opzioni }) {
+  const opzMap = {};
+  for (const op of opzioni) {
+    if (!opzMap[op.domanda_id]) opzMap[op.domanda_id] = [];
+    opzMap[op.domanda_id].push(op);
+  }
+  const nuovo = {};
+  let escluse = 0;
+  for (const d of domande) {
+    const liv = (d.livello == null) ? 1 : Number(d.livello);
+    if (!LIVELLI_ATTIVI.includes(liv)) { escluse++; continue; }
+    if (!nuovo[d.categoria]) nuovo[d.categoria] = { tipo: 'misto', domande: [] };
+    const item = { id: d.id, tipo: d.tipo, d: d.domanda, ok: d.risposta_corretta, sp: d.spiegazione, ls: d.link_sito || null };
+    if (d.tipo === 'sm') item.ops = (opzMap[d.id] || []).map(op => ({ t: op.testo, ok: op.corretta }));
+    nuovo[d.categoria].domande.push(item);
+  }
+  // Le categorie "virtuali" (es. ripasso) create dall'app restano
+  for (const [k, v] of Object.entries(DB_PRODUZIONE)) if (v && (v.virtuale || k.startsWith('🔁')) && !nuovo[k]) nuovo[k] = v;
+  DB_PRODUZIONE = nuovo;
+  supabaseLoaded = true;
+  console.log('Supabase: caricate', domande.length, 'domande, livelli attivi', LIVELLI_ATTIVI.join(','),
+              '-', escluse, 'escluse,', Object.keys(DB_PRODUZIONE).length, 'categorie visibili');
 }
 
 let sezione = 'italia';
@@ -5251,35 +5362,50 @@ function csGruppo(idx) { const g = csGruppi(); return typeof idx === 'number' ? 
 // ── Storico dell'utente (per progressi, ripasso, serie di giorni) ──
 let csStorico = null;        // { dom: Map id→[bool], geo: Map key→[bool], giorni: [] }
 let csStoricoPromise = null;
-async function csTutte(path) {
-  const out = []; let off = 0;
-  while (true) {
-    const b = await sbGet(path + (path.includes('?') ? '&' : '?') + 'limit=1000&offset=' + off, authToken);
-    if (!Array.isArray(b)) { if (off === 0) return b; throw new Error('Lettura parziale: ' + path); }
-    if (!b.length) break;
-    out.push(...b); if (b.length < 1000) break; off += 1000;
-  }
-  return out;
-}
+// Legge tutte le righe (usata anche da statistiche e pannello docente)
+function csTutte(path) { return sbTutte(path, authToken); }
+// v2.96: lo storico si scarica per intero solo la prima volta (blocchi in parallelo);
+// quando si torna nell'app si leggono solo le risposte nuove, cioè con id più alto
+// dell'ultima già letta. Ogni ora, o dopo un azzeramento, si rilegge tutto.
+let csGrezzo = null;         // { uid, r: [...], rg: [...], maxR, maxG, t }
+let csUltimoAgg = 0;
+function csMaxId(arr) { let m = 0; for (const x of arr) if (x.id > m) m = x.id; return m; }
 function csCaricaStorico(forza) {
   if (csStoricoPromise && !forza) return csStoricoPromise;
+  const prima = csStoricoPromise;
   csStoricoPromise = (async () => {
+    if (prima) { try { await prima; } catch (e) {} }
     const uid = currentUser.id;
+    const incr = !!(forza && csGrezzo && csGrezzo.uid === uid && Date.now() - csGrezzo.t < 3600000);
+    const dopoR = incr ? '&id=gt.' + csGrezzo.maxR : '';
+    const dopoG = incr ? '&id=gt.' + csGrezzo.maxG : '';
     const [r, rg, sg] = await Promise.all([
-      csTutte('/rest/v1/risposte?user_id=eq.' + uid + '&select=domanda_id,corretta,created_at&order=created_at.asc,id.asc'),
-      csTutte('/rest/v1/risposte_geo?user_id=eq.' + uid + '&select=tipo,paese,entita,corretta,created_at&order=created_at.asc,id.asc'),
+      sbTutte('/rest/v1/risposte?user_id=eq.' + uid + dopoR + '&select=id,domanda_id,corretta,created_at&order=created_at.asc,id.asc', authToken),
+      sbTutte('/rest/v1/risposte_geo?user_id=eq.' + uid + dopoG + '&select=id,tipo,paese,entita,corretta,created_at&order=created_at.asc,id.asc', authToken),
       sbGet('/rest/v1/sessioni_giornaliere?user_id=eq.' + uid + '&select=data,risposte_tot,risposte_ok&order=data.desc&limit=400', authToken).catch(() => [])
     ]);
+    if (incr) { csGrezzo.r.push(...r); csGrezzo.rg.push(...rg); }
+    else csGrezzo = { uid, r, rg, t: Date.now() };
+    csGrezzo.maxR = Math.max(csGrezzo.maxR || 0, csMaxId(r));
+    csGrezzo.maxG = Math.max(csGrezzo.maxG || 0, csMaxId(rg));
+    csUltimoAgg = Date.now();
     const dom = new Map(), geo = new Map();
-    for (const x of r) { if (!dom.has(x.domanda_id)) dom.set(x.domanda_id, []); dom.get(x.domanda_id).push(!!x.corretta); }
-    for (const x of rg) {
+    let nOk = 0;
+    for (const x of csGrezzo.r) { if (!dom.has(x.domanda_id)) dom.set(x.domanda_id, []); dom.get(x.domanda_id).push(!!x.corretta); if (x.corretta) nOk++; }
+    for (const x of csGrezzo.rg) {
+      if (x.corretta) nOk++;
       if (x.tipo === 'domanda') continue;
       const k = x.tipo + '|' + x.paese + '|' + x.entita;
       if (!geo.has(k)) geo.set(k, []); geo.get(k).push(!!x.corretta);
     }
-    csStorico = { dom, geo, giorni: Array.isArray(sg) ? sg : [], nRisp: r.length + rg.length, nOk: r.filter(x => x.corretta).length + rg.filter(x => x.corretta).length };
+    csStorico = { dom, geo, giorni: Array.isArray(sg) ? sg : [], nRisp: csGrezzo.r.length + csGrezzo.rg.length, nOk };
     return csStorico;
-  })().catch(e => { console.warn('Storico non disponibile', e); csStorico = { dom: new Map(), geo: new Map(), giorni: [], nRisp: 0, nOk: 0 }; return csStorico; });
+  })().catch(e => {
+    console.warn('Storico non disponibile', e);
+    // Se un aggiornamento fallisce (es. senza rete) si tiene lo storico che c'era
+    if (!csStorico) csStorico = { dom: new Map(), geo: new Map(), giorni: [], nRisp: 0, nOk: 0 };
+    return csStorico;
+  });
   return csStoricoPromise;
 }
 // Una domanda resta da ripassare se è stata sbagliata almeno una volta
@@ -5371,7 +5497,7 @@ initApp = async function () {
   csPronto().then(() => csAggiornaBadge());
 };
 const _csDoLogout = doLogout;
-doLogout = async function () { csStorico = null; csStoricoPromise = null; return _csDoLogout(); };
+doLogout = async function () { csStorico = null; csStoricoPromise = null; csGrezzo = null; qsCacheSvuota(); return _csDoLogout(); };
 
 // v2.90: aspetta davvero la fine del caricamento delle domande, anche se l'ha avviato un'altra parte dell'app
 // (loadDomandeSupabase, se un caricamento e' gia' in corso, ritorna subito senza aspettarlo).
@@ -5382,6 +5508,7 @@ async function csCaricaDomande() {
 // v2.91: se l'app torna in primo piano (magari dopo risposte date su un altro dispositivo), rilegge lo storico
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible' || !currentUser || !authToken || !csStoricoPromise) return;
+  if (Date.now() - csUltimoAgg < 20000) return;  // v2.96: non più di una volta ogni 20 secondi
   csCaricaStorico(true).then(() => {
     csAggiornaBadge();
     const h = document.getElementById('screen-home');
