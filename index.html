@@ -791,6 +791,10 @@ html .attesa-screen p { font-family: var(--serif); font-size: 16px; color: #444;
 html .admin-panel { overflow: visible; }
 html .admin-header { background: transparent; border-bottom: 1px solid #ddd; padding: 0; }
 html .admin-body { padding: 1.4rem 0; }
+/* v3.00: nel pannello docente le tabelle larghe scorrono in orizzontale (sul telefono le colonne a destra erano irraggiungibili) */
+html .admin-body { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; max-width: 100%; }
+html .admin-body table { min-width: 640px; }
+html .admin-body td, html .admin-body th { white-space: nowrap; }
 html .admin-tabs, html #screen-ripassa > div > div[style*="gap:4px"] { gap: 20px !important; }
 html .admin-tab { background: transparent !important; border: 0 !important; color: #666; padding: 11px 0 10px; font-size: 14px; }
 html .admin-tab:hover { color: #111; }
@@ -1033,7 +1037,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.99</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v3.00</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -1431,7 +1435,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.99</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v3.00</span></div>
 </footer>
 
 <script>
