@@ -113,6 +113,7 @@
 }
 .auth-card h2 { font-size:18px; font-weight:500; letter-spacing:-.02em; }
 .auth-card p  { font-size:13px; color:var(--text-secondary); }
+form.auth-card { margin:0; }
 .field { display:flex; flex-direction:column; gap:5px; }
 .field label { font-size:11px; font-weight:500; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:.07em; }
 .field input {
@@ -1032,7 +1033,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.96</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v2.97</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -1053,14 +1054,15 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <h1>Quiz Sommelier</h1>
       <p>Allenati all'esame da sommelier, una domanda alla volta.</p>
     </header>
-    <div class="auth-card">
+    <!-- v2.97: vero modulo di accesso, così il browser propone di salvare e ricordare la password -->
+    <form class="auth-card" id="login-form" method="post" action="#" autocomplete="on" onsubmit="event.preventDefault(); doLogin();">
       <h2>Accedi</h2>
-      <div class="field"><label>Email</label><input type="email" id="login-email" placeholder="la-tua@email.com"></div>
-      <div class="field"><label>Password</label><input type="password" id="login-pwd" placeholder="••••••••"></div>
+      <div class="field"><label for="login-email">Email</label><input type="email" id="login-email" name="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="la-tua@email.com" required></div>
+      <div class="field"><label for="login-pwd">Password</label><input type="password" id="login-pwd" name="password" autocomplete="current-password" placeholder="••••••••" required></div>
       <div class="auth-err" id="login-err"></div>
-      <button class="btn-full" onclick="doLogin()">Accedi</button>
+      <button type="submit" class="btn-full">Accedi</button>
       <div class="auth-link">Non hai un account? <a onclick="showScreen('register')">Registrati</a></div>
-    </div>
+    </form>
     <div class="auth-quote">
       <!-- v2.96: tolta l'immagine da 2,9 MB: il riquadro è nascosto dal tema, ma il browser la scaricava lo stesso -->
       <p>La costanza affina la memoria come un grande vino.</p>
@@ -1078,18 +1080,19 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <h1>Quiz Sommelier</h1>
       <p>Crea il tuo account per allenarti all'esame.</p>
     </header>
-    <div class="auth-card">
+    <!-- v2.97: vero modulo di registrazione, così il browser salva la nuova password -->
+    <form class="auth-card" id="register-form" method="post" action="#" autocomplete="on" onsubmit="event.preventDefault(); doRegister();">
       <h2>Registrati</h2>
-      <div class="field"><label>Username</label><input type="text" id="reg-username" placeholder="mario.rossi"></div>
-      <div class="field"><label>Email</label><input type="email" id="reg-email" placeholder="la-tua@email.com"></div>
-      <div class="field"><label>Password</label><input type="password" id="reg-pwd" placeholder="min. 6 caratteri" autocomplete="new-password"></div>
-      <div class="field"><label>Conferma password</label><input type="password" id="reg-pwd2" placeholder="ripeti la password" autocomplete="new-password"></div>
+      <div class="field"><label for="reg-username">Username</label><input type="text" id="reg-username" name="nickname" autocomplete="nickname" autocapitalize="off" spellcheck="false" placeholder="mario.rossi"></div>
+      <div class="field"><label for="reg-email">Email</label><input type="email" id="reg-email" name="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="la-tua@email.com"></div>
+      <div class="field"><label for="reg-pwd">Password</label><input type="password" id="reg-pwd" name="new-password" placeholder="min. 6 caratteri" autocomplete="new-password"></div>
+      <div class="field"><label for="reg-pwd2">Conferma password</label><input type="password" id="reg-pwd2" name="confirm-password" placeholder="ripeti la password" autocomplete="new-password"></div>
       <div class="field"><label>Codice di accesso</label><input type="text" id="reg-code" placeholder="il codice che hai ricevuto" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="field-hint" style="font-size:.85em;opacity:.8;margin-top:.35rem;line-height:1.4">Non hai il codice? Scrivi a <a href="mailto:sommelier@caliceesapere.it?subject=Codice%20di%20accesso%20Quiz%20Sommelier">sommelier@caliceesapere.it</a> oppure commenta QUIZ sotto il reel di <a href="https://www.instagram.com/calice_e_sapere/" target="_blank" rel="noopener">@calice_e_sapere</a>: te lo mandiamo in DM.</div></div>
       <div class="auth-err" id="reg-err"></div>
       <div class="auth-ok"  id="reg-ok"></div>
-      <button class="btn-full" id="reg-btn" onclick="doRegister()">Registrati</button>
+      <button type="submit" class="btn-full" id="reg-btn">Registrati</button>
       <div class="auth-link">Hai già un account? <a onclick="showScreen('login')">Accedi</a></div>
-    </div>
+    </form>
   </div>
 </div>
 
@@ -1425,7 +1428,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.96</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v2.97</span></div>
 </footer>
 
 <script>
