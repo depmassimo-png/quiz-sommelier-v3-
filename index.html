@@ -1037,7 +1037,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v3.00</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v3.01</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -1435,7 +1435,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v3.00</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v3.01</span></div>
 </footer>
 
 <script>
@@ -1483,6 +1483,17 @@ async function sbPatch(path, body, token) {
     body: JSON.stringify(body)
   });
   return r.json();
+}
+
+// v3.01: chiede al database un riepilogo già calcolato (una sola richiesta al posto di tutte le righe).
+// Se la richiesta non riesce lancia un errore, così chi la usa può avvisare invece di mostrare numeri sbagliati.
+async function sbRpc(nome, parametri) {
+  const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + nome, {
+    method: 'POST', headers: sbHeaders(authToken), body: JSON.stringify(parametri || {})
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || j === null) throw new Error((j && j.message) || ('Riepilogo non disponibile: ' + nome));
+  return j;
 }
 
 // v2.96: legge tutte le righe di una tabella a blocchi da 1000.
@@ -1846,15 +1857,7 @@ async function initApp() {
       buildIndexes();
       setSection('produzione');
     }
-    // Carica conteggio errori storici per badge
-    Promise.all([
-      sbGet('/rest/v1/risposte?user_id=eq.'+currentUser.id+'&corretta=eq.false&select=domanda_id', authToken),
-      sbGet('/rest/v1/risposte_geo?user_id=eq.'+currentUser.id+'&corretta=eq.false&select=tipo,paese,entita', authToken)
-    ]).then(([r, rg]) => {
-      const uniqDom = new Set((r||[]).map(x=>x.domanda_id));
-      const uniqGeo = new Set((rg||[]).map(x=>x.tipo+'|'+x.paese+'|'+x.entita));
-      aggiornaBadgeErrori(uniqDom.size + uniqGeo.size);
-    });
+    // v3.01: il numero accanto a Ripassa lo calcola csAggiornaBadge dallo storico già scaricato
     // Controlla competizioni attive
     checkCompetizioni();
   });
@@ -2935,34 +2938,29 @@ async function loadProgressi() {
   const el = document.getElementById('progressi-content');
   el.innerHTML = '<div class="empty-state" style="background:var(--bg-primary);border-radius:var(--radius-lg);border:0.5px solid var(--border-light);padding:2rem;"><div class="empty-icon">⏳</div>Caricamento…</div>';
 
-  const [risposte, risposteGeo, sessioni] = await Promise.all([
-    csTutte('/rest/v1/risposte?user_id=eq.'+currentUser.id+'&select=domanda_id,corretta,created_at,domande(categoria)&order=id.asc'),
-    csTutte('/rest/v1/risposte_geo?user_id=eq.'+currentUser.id+'&select=tipo,paese,entita,corretta,created_at&order=id.asc'),
-    sbGet('/rest/v1/sessioni_giornaliere?user_id=eq.'+currentUser.id+'&order=data.desc&limit=30', authToken)
-  ]);
+  // v3.01: i totali per categoria li calcola il database (prima si riscaricavano tutte le risposte)
+  let riep, sessioni;
+  try {
+    [riep, sessioni] = await Promise.all([
+      sbRpc('riepilogo_risposte', { p_user: currentUser.id }),
+      sbGet('/rest/v1/sessioni_giornaliere?user_id=eq.'+currentUser.id+'&order=data.desc&limit=30', authToken)
+    ]);
+  } catch (e) {
+    console.error(e);
+    el.innerHTML = '<div class="progress-card" style="text-align:center;padding:2rem;"><p>Non riesco a leggere i tuoi progressi. Controlla la connessione e riprova.</p></div>';
+    return;
+  }
+  if (!Array.isArray(sessioni)) sessioni = [];
 
   // Totali
-  const totOk  = (risposte||[]).filter(r=>r.corretta).length + (risposteGeo||[]).filter(r=>r.corretta).length;
-  const totAll = (risposte||[]).length + (risposteGeo||[]).length;
+  const totOk  = riep.ok;
+  const totAll = riep.tot;
   const pct = totAll ? Math.round(100*totOk/totAll) : 0;
 
-  // Per categoria
-  const perCat = {};
-  for (const r of (risposte||[])) {
-    const cat = r.domande?.categoria || 'Sconosciuta';
-    if (!perCat[cat]) perCat[cat] = {ok:0,tot:0};
-    perCat[cat].tot++;
-    if (r.corretta) perCat[cat].ok++;
-  }
-
-  // Per tipo geo
-  const perGeo = {};
-  for (const r of (risposteGeo||[])) {
-    const key = r.paese + ' — ' + r.tipo;
-    if (!perGeo[key]) perGeo[key] = {ok:0,tot:0};
-    perGeo[key].tot++;
-    if (r.corretta) perGeo[key].ok++;
-  }
+  // Per categoria e per tipo geo
+  const perCat = {}, perGeo = {};
+  for (const c of (riep.categorie || [])) perCat[c.c] = { ok: c.ok, tot: c.tot };
+  for (const c of (riep.geo || [])) perGeo[c.c] = { ok: c.ok, tot: c.tot };
 
   if (!totAll) { el.innerHTML = '<div class="progress-card" style="text-align:center;padding:2rem;"><p>Nessuna risposta ancora registrata. Inizia il quiz!</p></div>'; return; }
 
@@ -3048,17 +3046,12 @@ async function loadAdmin(tab) {
       el.innerHTML='<p style="color:var(--text-tertiary);font-size:13px;">Nessun utente o errore di accesso.</p>';
       console.log('profiles error:', profiles); return;
     }
-    // Conta risposte per utente
-    const [risposte, risposteGeo] = await Promise.all([
-      csTutte('/rest/v1/risposte?select=user_id,corretta&order=id.asc'),
-      csTutte('/rest/v1/risposte_geo?select=user_id,corretta&order=id.asc')
-    ]);
+    // v3.01: i conteggi li fa il database (una riga per utente), non si scaricano più tutte le risposte
+    let riep;
+    try { riep = await sbRpc('admin_riepilogo_utenti'); }
+    catch (e) { console.error(e); el.innerHTML = '<p style="color:var(--text-tertiary);font-size:13px;">Non riesco a leggere i dati. Riprova tra poco.</p>'; return; }
     const perUser = {};
-    for (const r of [...(risposte||[]),...(risposteGeo||[])]) {
-      if (!perUser[r.user_id]) perUser[r.user_id] = {ok:0,tot:0};
-      perUser[r.user_id].tot++;
-      if (r.corretta) perUser[r.user_id].ok++;
-    }
+    for (const r of riep) perUser[r.user_id] = { ok: r.ok, tot: r.tot };
 
     let html = `<table>
       <thead><tr><th>Username</th><th>Stato</th><th>Ultimo accesso</th><th>Registrato</th><th>Risposte</th><th>%</th><th></th></tr></thead>
@@ -3089,51 +3082,27 @@ async function loadAdmin(tab) {
   }
 
   if (tab === 'statistiche') {
-    const [risposte, risposteGeo, profiles] = await Promise.all([
-      csTutte('/rest/v1/risposte?select=user_id,corretta,created_at,domande(categoria)&order=id.asc'),
-      csTutte('/rest/v1/risposte_geo?select=user_id,tipo,paese,entita,corretta,created_at&order=id.asc'),
-      sbGet('/rest/v1/profiles?select=id,username,stato,ultimo_accesso&order=username.asc', authToken)
-    ]);
-
+    // v3.01: totali e categoria peggiore di ogni studente calcolati dal database
+    let riep, profiles;
+    try {
+      [riep, profiles] = await Promise.all([
+        sbRpc('admin_riepilogo_utenti'),
+        sbGet('/rest/v1/profiles?select=id,username,stato,ultimo_accesso&order=username.asc', authToken)
+      ]);
+    } catch (e) { console.error(e); el.innerHTML = '<p style="color:var(--text-tertiary);font-size:13px;">Non riesco a leggere i dati. Riprova tra poco.</p>'; return; }
     const perUser = {};
-    for (const r of (risposte||[])) {
-      if (!perUser[r.user_id]) perUser[r.user_id] = {ok:0,tot:0,categorie:{}};
-      perUser[r.user_id].tot++;
-      if (r.corretta) perUser[r.user_id].ok++;
-      const cat = r.domande?.categoria || 'Teoria';
-      if (!perUser[r.user_id].categorie[cat]) perUser[r.user_id].categorie[cat]={ok:0,tot:0};
-      perUser[r.user_id].categorie[cat].tot++;
-      if (r.corretta) perUser[r.user_id].categorie[cat].ok++;
-    }
-    for (const r of (risposteGeo||[])) {
-      if (!perUser[r.user_id]) perUser[r.user_id] = {ok:0,tot:0,categorie:{}};
-      perUser[r.user_id].tot++;
-      if (r.corretta) perUser[r.user_id].ok++;
-      const cat = r.paese + ' — ' + r.tipo;
-      if (!perUser[r.user_id].categorie[cat]) perUser[r.user_id].categorie[cat]={ok:0,tot:0};
-      perUser[r.user_id].categorie[cat].tot++;
-      if (r.corretta) perUser[r.user_id].categorie[cat].ok++;
-    }
+    for (const r of riep) perUser[r.user_id] = r;
 
     let html = `<table>
       <thead><tr><th>Studente</th><th>Stato</th><th>Ultimo accesso</th><th>Risposte</th><th>%</th><th>Cat. peggiore</th></tr></thead>
       <tbody>`;
     for (const p of (profiles||[])) {
       if (p.ruolo === 'admin') continue;
-      const d = perUser[p.id] || {ok:0,tot:0,categorie:{}};
+      const d = perUser[p.id] || {ok:0,tot:0};
       const pct = d.tot ? Math.round(100*d.ok/d.tot) : null;
       const accesso = p.ultimo_accesso ? new Date(p.ultimo_accesso).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
-      // Categoria peggiore
-      let catPeggiore = '—';
-      if (d.categorie && Object.keys(d.categorie).length) {
-        const worst = Object.entries(d.categorie)
-          .filter(([,v])=>v.tot>=3)
-          .sort((a,b)=>(a[1].ok/a[1].tot)-(b[1].ok/b[1].tot))[0];
-        if (worst) {
-          const wp = Math.round(100*worst[1].ok/worst[1].tot);
-          catPeggiore = `<span style="font-size:11px">${worst[0]} (${wp}%)</span>`;
-        }
-      }
+      // Categoria peggiore (con almeno 3 risposte)
+      const catPeggiore = d.cat_peggiore ? `<span style="font-size:11px">${d.cat_peggiore} (${d.pct_peggiore}%)</span>` : '—';
       html += `<tr>
         <td><strong style="cursor:pointer;color:var(--blue-text)" onclick="mostraDettaglioUtente('${p.id}','${p.username}')">${p.username}</strong></td>
         <td><span class="badge ${p.stato}">${p.stato?.replace('_',' ')}</span></td>
@@ -3149,30 +3118,12 @@ async function loadAdmin(tab) {
 
   if (tab === 'errori') {
     // Errori più frequenti di tutta la classe
-    const [risposte, risposteGeo] = await Promise.all([
-      csTutte('/rest/v1/risposte?corretta=eq.false&select=domanda_id,domande(domanda,categoria)&order=id.asc'),
-      csTutte('/rest/v1/risposte_geo?corretta=eq.false&select=tipo,paese,entita&order=id.asc')
-    ]);
-
-    // Conta errori per domanda
-    const erroriDom = {};
-    for (const r of (risposte||[])) {
-      if (!r.domande) continue;
-      const key = r.domanda_id;
-      if (!erroriDom[key]) erroriDom[key] = {domanda: r.domande.domanda, categoria: r.domande.categoria, n:0};
-      erroriDom[key].n++;
-    }
-
-    // Conta errori geo
-    const erroriGeo = {};
-    for (const r of (risposteGeo||[])) {
-      const key = r.tipo+'|'+r.paese+'|'+r.entita;
-      if (!erroriGeo[key]) erroriGeo[key] = {entita: r.entita, tipo: r.tipo, paese: r.paese, n:0};
-      erroriGeo[key].n++;
-    }
-
-    const topDom = Object.values(erroriDom).sort((a,b)=>b.n-a.n).slice(0,15);
-    const topGeo = Object.values(erroriGeo).sort((a,b)=>b.n-a.n).slice(0,10);
+    // v3.01: la classifica degli errori la calcola il database
+    let top;
+    try { top = await sbRpc('admin_errori_frequenti'); }
+    catch (e) { console.error(e); el.innerHTML = '<p style="color:var(--text-tertiary);font-size:13px;">Non riesco a leggere i dati. Riprova tra poco.</p>'; return; }
+    const topDom = top.domande || [];
+    const topGeo = top.geo || [];
 
     let html = '';
     if (topDom.length) {
@@ -3368,23 +3319,22 @@ async function mostraDettaglioUtente(userId, username) {
     <h4 style="font-size:14px;font-weight:500">Dettaglio: ${username}</h4>
   </div><div class="empty-state">Caricamento…</div>`;
 
-  const [risposte, risposteGeo, sessioni] = await Promise.all([
-    csTutte(`/rest/v1/risposte?user_id=eq.${userId}&select=corretta,domande(categoria)&order=id.asc`),
-    csTutte(`/rest/v1/risposte_geo?user_id=eq.${userId}&select=tipo,paese,entita,corretta&order=id.asc`),
-    sbGet(`/rest/v1/sessioni_giornaliere?user_id=eq.${userId}&order=data.desc&limit=30`, authToken)
-  ]);
+  // v3.01: totali e categorie dello studente calcolati dal database
+  let riep, sessioni;
+  try {
+    [riep, sessioni] = await Promise.all([
+      sbRpc('riepilogo_risposte', { p_user: userId }),
+      sbGet(`/rest/v1/sessioni_giornaliere?user_id=eq.${userId}&order=data.desc&limit=30`, authToken)
+    ]);
+  } catch (e) { console.error(e); el.innerHTML = '<p style="color:var(--text-tertiary);font-size:13px;">Non riesco a leggere i dati. Riprova tra poco.</p>'; return; }
+  if (!Array.isArray(sessioni)) sessioni = [];
 
-  const totOk = (risposte||[]).filter(r=>r.corretta).length + (risposteGeo||[]).filter(r=>r.corretta).length;
-  const totAll = (risposte||[]).length + (risposteGeo||[]).length;
+  const totOk = riep.ok, totAll = riep.tot;
   const pct = totAll ? Math.round(100*totOk/totAll) : 0;
 
   // Per categoria
   const perCat = {};
-  for (const r of (risposte||[])) {
-    const cat = r.domande?.categoria || 'Sconosciuta';
-    if (!perCat[cat]) perCat[cat]={ok:0,tot:0};
-    perCat[cat].tot++; if(r.corretta) perCat[cat].ok++;
-  }
+  for (const c of (riep.categorie || [])) perCat[c.c] = { ok: c.ok, tot: c.tot };
 
   let html = `<div style="margin-bottom:1rem;display:flex;align-items:center;gap:.75rem">
     <button class="btn-sm" onclick="loadAdmin('statistiche')">← Indietro</button>
