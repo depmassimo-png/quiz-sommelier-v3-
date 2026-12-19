@@ -1037,7 +1037,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v3.01</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v3.02</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -1435,7 +1435,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v3.01</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v3.02</span></div>
 </footer>
 
 <script>
@@ -5414,12 +5414,13 @@ let csStorico = null;        // { dom: Map id→[bool], geo: Map key→[bool], g
 let csStoricoPromise = null;
 // Legge tutte le righe (usata anche da statistiche e pannello docente)
 function csTutte(path) { return sbTutte(path, authToken); }
-// v2.96: lo storico si scarica per intero solo la prima volta (blocchi in parallelo);
-// quando si torna nell'app si leggono solo le risposte nuove, cioè con id più alto
-// dell'ultima già letta. Ogni ora, o dopo un azzeramento, si rilegge tutto.
-let csGrezzo = null;         // { uid, r: [...], rg: [...], maxR, maxG, t }
+// v3.02: lo storico arriva dal database già raggruppato: per ogni domanda (e voce di geografia)
+// una stringa di 1 e 0, cioè le risposte giuste e sbagliate in ordine di tempo. È una sola
+// richiesta, qualunque sia il numero di risposte date. Quando si torna nell'app si chiedono
+// solo le risposte nuove (id più alto dell'ultima già letta) e si aggiungono in coda.
+// Ogni ora, o dopo un azzeramento, si rilegge tutto.
+let csGrezzo = null;         // { uid, dom: Map id→'1011', geo: Map 'tipo|paese|entita'→'10', maxR, maxG, t }
 let csUltimoAgg = 0;
-function csMaxId(arr) { let m = 0; for (const x of arr) if (x.id > m) m = x.id; return m; }
 function csCaricaStorico(forza) {
   if (csStoricoPromise && !forza) return csStoricoPromise;
   const prima = csStoricoPromise;
@@ -5427,28 +5428,33 @@ function csCaricaStorico(forza) {
     if (prima) { try { await prima; } catch (e) {} }
     const uid = currentUser.id;
     const incr = !!(forza && csGrezzo && csGrezzo.uid === uid && Date.now() - csGrezzo.t < 3600000);
-    const dopoR = incr ? '&id=gt.' + csGrezzo.maxR : '';
-    const dopoG = incr ? '&id=gt.' + csGrezzo.maxG : '';
-    const [r, rg, sg] = await Promise.all([
-      sbTutte('/rest/v1/risposte?user_id=eq.' + uid + dopoR + '&select=id,domanda_id,corretta,created_at&order=created_at.asc,id.asc', authToken),
-      sbTutte('/rest/v1/risposte_geo?user_id=eq.' + uid + dopoG + '&select=id,tipo,paese,entita,corretta,created_at&order=created_at.asc,id.asc', authToken),
+    const [st, sg] = await Promise.all([
+      sbRpc('storico_compatto', { p_dopo_r: incr ? csGrezzo.maxR : 0, p_dopo_g: incr ? csGrezzo.maxG : 0 }),
       sbGet('/rest/v1/sessioni_giornaliere?user_id=eq.' + uid + '&select=data,risposte_tot,risposte_ok&order=data.desc&limit=400', authToken).catch(() => [])
     ]);
-    if (incr) { csGrezzo.r.push(...r); csGrezzo.rg.push(...rg); }
-    else csGrezzo = { uid, r, rg, t: Date.now() };
-    csGrezzo.maxR = Math.max(csGrezzo.maxR || 0, csMaxId(r));
-    csGrezzo.maxG = Math.max(csGrezzo.maxG || 0, csMaxId(rg));
-    csUltimoAgg = Date.now();
-    const dom = new Map(), geo = new Map();
-    let nOk = 0;
-    for (const x of csGrezzo.r) { if (!dom.has(x.domanda_id)) dom.set(x.domanda_id, []); dom.get(x.domanda_id).push(!!x.corretta); if (x.corretta) nOk++; }
-    for (const x of csGrezzo.rg) {
-      if (x.corretta) nOk++;
-      if (x.tipo === 'domanda') continue;
-      const k = x.tipo + '|' + x.paese + '|' + x.entita;
-      if (!geo.has(k)) geo.set(k, []); geo.get(k).push(!!x.corretta);
+    if (!st || !Array.isArray(st.dom) || !Array.isArray(st.geo)) throw new Error('Storico non valido');
+    if (!incr) csGrezzo = { uid, dom: new Map(), geo: new Map(), maxR: 0, maxG: 0, t: Date.now() };
+    for (const [id, seq] of st.dom) csGrezzo.dom.set(id, (csGrezzo.dom.get(id) || '') + seq);
+    for (const [tipo, paese, entita, seq] of st.geo) {
+      const k = tipo + '|' + paese + '|' + entita;
+      csGrezzo.geo.set(k, (csGrezzo.geo.get(k) || '') + seq);
     }
-    csStorico = { dom, geo, giorni: Array.isArray(sg) ? sg : [], nRisp: csGrezzo.r.length + csGrezzo.rg.length, nOk };
+    csGrezzo.maxR = Math.max(csGrezzo.maxR, +st.maxR || 0);
+    csGrezzo.maxG = Math.max(csGrezzo.maxG, +st.maxG || 0);
+    csUltimoAgg = Date.now();
+    // Dalle stringhe alle liste di vero/falso usate dal resto dell'app (copie nuove a ogni lettura:
+    // le risposte date nel frattempo si aggiungono a csStorico, non a csGrezzo)
+    const dom = new Map(), geo = new Map();
+    let nOk = 0, nRisp = 0;
+    const lista = seq => {
+      const h = new Array(seq.length);
+      for (let i = 0; i < seq.length; i++) { h[i] = seq.charCodeAt(i) === 49; if (h[i]) nOk++; }
+      nRisp += seq.length;
+      return h;
+    };
+    csGrezzo.dom.forEach((seq, id) => dom.set(id, lista(seq)));
+    csGrezzo.geo.forEach((seq, k) => { const h = lista(seq); if (!k.startsWith('domanda|')) geo.set(k, h); });
+    csStorico = { dom, geo, giorni: Array.isArray(sg) ? sg : [], nRisp, nOk };
     return csStorico;
   })().catch(e => {
     console.warn('Storico non disponibile', e);
