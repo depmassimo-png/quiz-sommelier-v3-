@@ -795,6 +795,12 @@ html .admin-body { padding: 1.4rem 0; }
 html .admin-body { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; max-width: 100%; }
 html .admin-body table { min-width: 640px; }
 html .admin-body td, html .admin-body th { white-space: nowrap; }
+/* v3.03: riepilogo in cima alla scheda Utenti (totali, confermati, attivi…), come in CantinApp */
+.su-riepilogo { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.su-card { flex: 1; min-width: 96px; background: var(--carta-2); padding: 12px 12px 10px; text-align: center; }
+.su-card .v { display: block; font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--inchiostro); }
+.su-card .l { display: block; margin-top: 4px; font-family: var(--sans); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #666; }
+.su-nonconf { font-family: var(--sans); font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--yellow-text); margin-left: 6px; }
 html .admin-tabs, html #screen-ripassa > div > div[style*="gap:4px"] { gap: 20px !important; }
 html .admin-tab { background: transparent !important; border: 0 !important; color: #666; padding: 11px 0 10px; font-size: 14px; }
 html .admin-tab:hover { color: #111; }
@@ -1037,7 +1043,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v3.02</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v3.03</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -1435,7 +1441,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v3.02</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v3.03</span></div>
 </footer>
 
 <script>
@@ -3053,7 +3059,31 @@ async function loadAdmin(tab) {
     const perUser = {};
     for (const r of riep) perUser[r.user_id] = { ok: r.ok, tot: r.tot };
 
-    let html = `<table>
+    // v3.03: riepilogo in cima (come in CantinApp). Le conferme dell'email le dice il database;
+    // se quella lettura non riesce, il resto della pagina si vede lo stesso.
+    let conferme = null;
+    try {
+      const righe = await sbRpc('admin_conferme_utenti');
+      conferme = {};
+      for (const r of righe) conferme[r.user_id] = r.email_confermata;
+    } catch (e) { console.error(e); }
+    const nonConfermato = p => conferme !== null && conferme[p.id] === false;
+    const adesso = Date.now(), giorni7 = 7 * 24 * 60 * 60 * 1000;
+    const nTotali     = profiles.length;
+    const nConfermati = conferme === null ? '—' : profiles.filter(p => conferme[p.id] === true).length;
+    const nAttivi7    = profiles.filter(p => p.ultimo_accesso && (adesso - new Date(p.ultimo_accesso).getTime()) < giorni7).length;
+    const nConRisposte = profiles.filter(p => (perUser[p.id]?.tot || 0) > 0).length;
+    const nBloccati   = profiles.filter(p => p.stato === 'bloccato').length;
+    const scheda = (v, l) => `<div class="su-card"><span class="v">${v}</span><span class="l">${l}</span></div>`;
+
+    let html = `<div class="su-riepilogo">
+      ${scheda(nTotali, 'Totali')}
+      ${scheda(nConfermati, 'Confermati')}
+      ${scheda(nAttivi7, 'Attivi 7 gg')}
+      ${scheda(nConRisposte, 'Hanno risposto')}
+      ${nBloccati ? scheda(nBloccati, 'Bloccati') : ''}
+    </div>
+    <table>
       <thead><tr><th>Username</th><th>Stato</th><th>Ultimo accesso</th><th>Registrato</th><th>Risposte</th><th>%</th><th></th></tr></thead>
       <tbody>`;
     for (const p of profiles) {
@@ -3065,7 +3095,7 @@ async function loadAdmin(tab) {
         ? `<strong style="color:${pct>=70?'var(--green-text)':pct>=50?'var(--yellow-text)':'var(--red-text)'}">${pct}%</strong>`
         : '—';
       html += `<tr>
-        <td><strong>${p.username}</strong>${p.ruolo==='admin'?' <span style="font-size:10px;color:var(--blue-text)">(admin)</span>':''}</td>
+        <td><strong>${p.username}</strong>${p.ruolo==='admin'?' <span style="font-size:10px;color:var(--blue-text)">(admin)</span>':''}${nonConfermato(p)?'<span class="su-nonconf">email non confermata</span>':''}</td>
         <td><span class="badge ${p.stato}">${p.stato.replace('_',' ')}</span></td>
         <td style="font-size:12px">${accesso}</td>
         <td style="font-size:12px">${creato}</td>
