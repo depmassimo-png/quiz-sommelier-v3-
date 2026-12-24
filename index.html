@@ -1043,7 +1043,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v3.05</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v3.06</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -1444,7 +1444,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v3.05</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v3.06</span></div>
 </footer>
 
 <script>
@@ -1686,7 +1686,7 @@ async function doRegister() {
   try {
     const res = await fetch(SUPABASE_URL + '/auth/v1/signup?redirect_to=' + encodeURIComponent(urlPagina()), {
       method:'POST', headers: {'apikey': SUPABASE_KEY, 'Content-Type':'application/json'},
-      body: JSON.stringify({email, password:pwd, data:{username, ruolo:'studente', codice:code, novita_email:novita, novita_testo:'2026-12-24b', novita_il:new Date().toISOString()}})
+      body: JSON.stringify({email, password:pwd, data:{username, ruolo:'studente', codice:code, novita_fonte:'registrazione', novita_email:novita, novita_testo:'2026-12-24b', novita_il:new Date().toISOString()}})
     });
     data = await res.json();
   } catch (e) { data = { msg: 'Connessione non riuscita, riprova.' }; }
@@ -2622,6 +2622,7 @@ function renderRiepilogoEsame(manual) {
       </div>
     </div>`;
 
+  html += csNovitaRiquadro();   // v3.06
   if (esameErrori.length > 0) {
     html += `<div style="background:var(--bg-primary); border-radius:var(--radius-lg); border:0.5px solid var(--border-light); padding:1.5rem; margin-top:1rem;">
       <h3 style="font-size:14px; font-weight:500; margin-bottom:1rem;">Domande sbagliate (${esameErrori.length})</h3>
@@ -4369,6 +4370,7 @@ function renderRiepilogo(panel) {
       </div>
     </div>`;
 
+  html += csNovitaRiquadro();   // v3.06
   if (err > 0) {
     html += `<div style="margin-top:1rem; padding:0 1rem 1rem;">
       <div style="font-size:12px; font-weight:500; color:var(--text-tertiary); margin-bottom:.5rem; text-transform:uppercase; letter-spacing:.06em;">Domande sbagliate</div>`;
@@ -5906,9 +5908,89 @@ async function csProfilo() {
     <nav class="cs-menu" aria-label="Profilo">
       <button onclick="showProgressi()"><span>I miei progressi</span>${CH}</button>
       ${p.ruolo === 'admin' ? `<button onclick="showAdmin()"><span>Pannello del docente</span><span style="display:flex;align-items:center;gap:8px"><small>solo docente</small>${CH}</span></button>` : ''}
+      <button onclick="csNovitaApri()"><span>Avvisi via email</span><span style="display:flex;align-items:center;gap:8px"><small id="cs-novita-stato">${csNovitaScelta() ? 'attivi' : 'non attivi'}</small>${CH}</span></button>
       <a href="https://caliceesapere.it" target="_blank" rel="noopener"><span>Vai a Calice e Sapere</span>${CH}</a>
       <button class="cs-esci" onclick="doLogout()">Esci</button>
     </nav>`;
+}
+
+// ══════════════════════════════════════════════
+// v3.06 — AVVISI VIA EMAIL (consenso facoltativo)
+// La scelta sta nei metadati dell'account: novita_email (true/false), novita_il, novita_testo, novita_fonte.
+// Chi non ha mai scelto vede il riquadro una volta sola, alla fine di una sessione o di un esame
+// (novita_chiesto). Si cambia idea quando si vuole dal Profilo. Mai una scelta già fatta al posto dell'utente.
+// ══════════════════════════════════════════════
+const CS_NOVITA_TESTO = '2026-12-24b';   // versione del testo: cambiarla se cambia la frase
+const CS_NOVITA_FRASE = "avvisi via email quando escono nuove domande, approfondimenti e strumenti per l'esame";
+const CS_NOVITA_PRIVACY = '<a href="https://caliceesapere.it/privacy#quiz-sommelier" target="_blank" rel="noopener">informativa privacy</a>';
+let csNovitaCoda = Promise.resolve();
+function csNovitaScelta() {
+  const v = currentUser?.user_metadata?.novita_email;
+  return typeof v === 'boolean' ? v : null;
+}
+function csNovitaSalva(dati) {
+  const uid = currentUser?.id;
+  const invia = async () => {
+    if (!uid || currentUser?.id !== uid) throw new Error('sessione cambiata');
+    const chiama = () => fetch(SUPABASE_URL + '/auth/v1/user', {
+      method: 'PUT', headers: {'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + authToken, 'Content-Type': 'application/json'},
+      body: JSON.stringify({ data: dati })
+    });
+    let r = await chiama();
+    if (r.status === 401 && await rinnovaSessione()) r = await chiama();
+    const u = await r.json().catch(() => null);
+    if (!r.ok || !u?.id) throw new Error('scelta non salvata');
+    if (currentUser?.id === uid) currentUser = u;
+  };
+  const esito = csNovitaCoda.then(invia, invia);
+  csNovitaCoda = esito.catch(() => {});
+  return esito;
+}
+function csNovitaRiquadro() {
+  if (!currentUser || currentProfile?.ruolo === 'admin') return '';
+  if (csNovitaScelta() !== null || currentUser.user_metadata?.novita_chiesto) return '';
+  currentUser.user_metadata = { ...(currentUser.user_metadata || {}), novita_chiesto: true };
+  csNovitaSalva({ novita_chiesto: true }).catch(() => {});
+  return `<section id="cs-novita" aria-live="polite" style="text-align:left;border:1px solid var(--border-light);padding:1.25rem;margin:1rem 0">
+    <h3 style="font-size:16px;margin:0 0 .4rem">Vuoi sapere quando ci sono novità?</h3>
+    <p style="font-size:14px;line-height:1.55;margin:0 0 1rem">Possiamo mandarti ${CS_NOVITA_FRASE}. È facoltativo e puoi cambiare idea quando vuoi dal Profilo.</p>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+      <button class="btn" onclick="csNovitaRispondi(true)">Sì, avvisatemi</button>
+      <button class="btn" onclick="csNovitaRispondi(false)">No, grazie</button>
+    </div>
+    <p id="cs-novita-err" role="alert" style="display:none;font-size:13px;color:var(--red-text);margin:.75rem 0 0"></p>
+    <p style="font-size:12.5px;color:var(--text-secondary);margin:.9rem 0 0">Come usiamo i tuoi dati: ${CS_NOVITA_PRIVACY}.</p>
+  </section>`;
+}
+const csNovitaDati = (si, fonte) => ({ novita_email: si, novita_testo: CS_NOVITA_TESTO, novita_il: new Date().toISOString(), novita_fonte: fonte });
+async function csNovitaRispondi(si) {
+  const box = document.getElementById('cs-novita'); if (!box) return;
+  const pulsanti = box.querySelectorAll('button'), err = document.getElementById('cs-novita-err');
+  pulsanti.forEach(b => b.disabled = true); err.style.display = 'none';
+  try {
+    await csNovitaSalva(csNovitaDati(si, 'riquadro'));
+    box.innerHTML = `<p style="font-size:14px;line-height:1.55;margin:0">${si ? 'Fatto: ti avviseremo via email.' : 'Va bene, niente email.'} Se cambi idea trovi «Avvisi via email» nel Profilo.</p>`;
+  } catch (e) {
+    pulsanti.forEach(b => b.disabled = false);
+    err.textContent = 'Non sono riuscito a salvare la scelta. Riprova.'; err.style.display = 'block';
+  }
+}
+function csNovitaApri() {
+  const attivi = csNovitaScelta() === true;
+  apriModal('Avvisi via email', `
+    <p style="font-size:14px;line-height:1.6;margin:0 0 1rem">${attivi ? `Ricevi ${CS_NOVITA_FRASE}.` : `Non ricevi avvisi. Se li attivi, ti mandiamo ${CS_NOVITA_FRASE}.`}</p>
+    <button class="btn" id="cs-novita-btn" onclick="csNovitaCambia(${!attivi})">${attivi ? 'Disattiva gli avvisi' : 'Attiva gli avvisi'}</button>
+    <p id="cs-novita-err2" role="alert" style="display:none;font-size:13px;color:var(--red-text);margin:.75rem 0 0"></p>
+    <p style="font-size:12.5px;color:var(--text-secondary);margin:1rem 0 0">Le email per l'account, come la conferma dell'iscrizione, arrivano comunque. Come usiamo i tuoi dati: ${CS_NOVITA_PRIVACY}.</p>`);
+}
+async function csNovitaCambia(si) {
+  const b = document.getElementById('cs-novita-btn'), err = document.getElementById('cs-novita-err2');
+  b.disabled = true; err.style.display = 'none';
+  try {
+    await csNovitaSalva(csNovitaDati(si, 'profilo'));
+    const st = document.getElementById('cs-novita-stato'); if (st) st.textContent = si ? 'attivi' : 'non attivi';
+    csNovitaApri();
+  } catch (e) { b.disabled = false; err.textContent = 'Non sono riuscito a salvare la scelta. Riprova.'; err.style.display = 'block'; }
 }
 
 // ══════════════════════════════════════════════
