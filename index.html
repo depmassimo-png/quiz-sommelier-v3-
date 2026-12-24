@@ -1043,7 +1043,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v3.03</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v3.04</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -1101,6 +1101,9 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <div class="field"><label for="reg-pwd">Password</label><input type="password" id="reg-pwd" name="new-password" placeholder="min. 6 caratteri" autocomplete="new-password"></div>
       <div class="field"><label for="reg-pwd2">Conferma password</label><input type="password" id="reg-pwd2" name="confirm-password" placeholder="ripeti la password" autocomplete="new-password"></div>
       <div class="field"><label>Codice di accesso</label><input type="text" id="reg-code" placeholder="il codice che hai ricevuto" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="field-hint" style="font-size:.85em;opacity:.8;margin-top:.35rem;line-height:1.4">Non hai il codice? Scrivi a <a href="mailto:sommelier@caliceesapere.it?subject=Codice%20di%20accesso%20Quiz%20Sommelier">sommelier@caliceesapere.it</a> oppure commenta QUIZ sotto il reel di <a href="https://www.instagram.com/calice_e_sapere/" target="_blank" rel="noopener">@calice_e_sapere</a>: te lo mandiamo in DM.</div></div>
+      <!-- v3.04: consenso facoltativo per le novità via email (mai già spuntato) -->
+      <label for="reg-novita" style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:var(--text-secondary);cursor:pointer;margin:0"><input type="checkbox" id="reg-novita" style="flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:var(--blue-text)"><span>Voglio ricevere via email le novità del Quiz Sommelier e di Calice e Sapere. È facoltativo e puoi cambiare idea quando vuoi.</span></label>
+      <div style="font-size:12.5px;line-height:1.5;color:var(--text-secondary)">Come usiamo i tuoi dati: <a href="https://caliceesapere.it/privacy#quiz-sommelier" target="_blank" rel="noopener">informativa privacy</a>.</div>
       <div class="auth-err" id="reg-err"></div>
       <div class="auth-ok"  id="reg-ok"></div>
       <button type="submit" class="btn-full" id="reg-btn">Registrati</button>
@@ -1441,7 +1444,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v3.03</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v3.04</span></div>
 </footer>
 
 <script>
@@ -1654,6 +1657,7 @@ async function doRegister() {
   const pwd      = document.getElementById('reg-pwd').value;
   const pwd2     = document.getElementById('reg-pwd2').value;
   const code     = document.getElementById('reg-code').value.trim().toUpperCase();
+  const novita   = document.getElementById('reg-novita').checked;   // v3.04
   const err      = document.getElementById('reg-err');
   const ok       = document.getElementById('reg-ok');
   const btn      = document.getElementById('reg-btn');
@@ -1682,7 +1686,7 @@ async function doRegister() {
   try {
     const res = await fetch(SUPABASE_URL + '/auth/v1/signup?redirect_to=' + encodeURIComponent(urlPagina()), {
       method:'POST', headers: {'apikey': SUPABASE_KEY, 'Content-Type':'application/json'},
-      body: JSON.stringify({email, password:pwd, data:{username, ruolo:'studente', codice:code}})
+      body: JSON.stringify({email, password:pwd, data:{username, ruolo:'studente', codice:code, novita_email:novita, novita_testo:'2026-12-24', novita_il:new Date().toISOString()}})
     });
     data = await res.json();
   } catch (e) { data = { msg: 'Connessione non riuscita, riprova.' }; }
