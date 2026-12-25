@@ -1043,7 +1043,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
   <div class="cs-band-in">
     <a class="cs-band-brand" href="https://caliceesapere.it" target="_blank" rel="noopener" title="Vai a caliceesapere.it"><span class="cs-marchio" aria-hidden="true"></span><span>Calice e Sapere</span></a>
     <span class="cs-band-sep">/</span>
-    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v3.06</span></span>
+    <span class="cs-band-app">Quiz Sommelier <span class="cs-band-ver">v3.07</span></span>
     <nav class="cs-band-nav" aria-label="Sezioni di Calice e Sapere">
       <a href="https://caliceesapere.it/approfondimenti" target="_blank" rel="noopener">Approfondimenti</a>
       <a href="https://caliceesapere.it/docg" target="_blank" rel="noopener">DOCG</a>
@@ -1100,7 +1100,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <div class="field"><label for="reg-email">Email</label><input type="email" id="reg-email" name="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="la-tua@email.com"></div>
       <div class="field"><label for="reg-pwd">Password</label><input type="password" id="reg-pwd" name="new-password" placeholder="min. 6 caratteri" autocomplete="new-password"></div>
       <div class="field"><label for="reg-pwd2">Conferma password</label><input type="password" id="reg-pwd2" name="confirm-password" placeholder="ripeti la password" autocomplete="new-password"></div>
-      <div class="field"><label>Codice di accesso</label><input type="text" id="reg-code" placeholder="il codice che hai ricevuto" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="field-hint" style="font-size:.85em;opacity:.8;margin-top:.35rem;line-height:1.4">Non hai il codice? Scrivi a <a href="mailto:sommelier@caliceesapere.it?subject=Codice%20di%20accesso%20Quiz%20Sommelier">sommelier@caliceesapere.it</a> oppure commenta QUIZ sotto il reel di <a href="https://www.instagram.com/calice_e_sapere/" target="_blank" rel="noopener">@calice_e_sapere</a>: te lo mandiamo in DM.</div></div>
+      <div class="field"><label for="reg-code" id="reg-code-lab">Codice di accesso</label><input type="text" id="reg-code" placeholder="il codice che hai ricevuto" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="field-hint" id="reg-code-hint" style="font-size:.85em;opacity:.8;margin-top:.35rem;line-height:1.4">Non hai il codice? Scrivi a <a href="mailto:sommelier@caliceesapere.it?subject=Codice%20di%20accesso%20Quiz%20Sommelier">sommelier@caliceesapere.it</a> oppure commenta QUIZ sotto il reel di <a href="https://www.instagram.com/calice_e_sapere/" target="_blank" rel="noopener">@calice_e_sapere</a>: te lo mandiamo in DM.</div></div>
       <!-- v3.04: consenso facoltativo per le novità via email (mai già spuntato) -->
       <label for="reg-novita" style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:var(--text-secondary);cursor:pointer;margin:0"><input type="checkbox" id="reg-novita" style="flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:var(--blue-text)"><span>Sì, avvisatemi via email quando escono nuove domande, approfondimenti e strumenti per l'esame. Facoltativo, puoi cambiare idea quando vuoi.</span></label>
       <div style="font-size:12.5px;line-height:1.5;color:var(--text-secondary)">Come usiamo i tuoi dati: <a href="https://caliceesapere.it/privacy#quiz-sommelier" target="_blank" rel="noopener">informativa privacy</a>.</div>
@@ -1386,6 +1386,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
           <button class="admin-tab" onclick="adminTab('errori')">Errori frequenti</button>
           <button class="admin-tab" onclick="adminTab('competizioni')">Competizioni</button>
           <button class="admin-tab" onclick="adminTab('livelli')">Livelli</button>
+          <button class="admin-tab" id="adm-tab-accessi" onclick="adminTab('accessi')">Accessi</button>
           <button class="admin-tab" id="adm-tab-segn" onclick="adminTab('segnalazioni')">Segnalazioni</button>
         </div>
       </div>
@@ -1444,7 +1445,7 @@ html .cs-band-avatar.cs-pallino::after { content: ""; position: absolute; top: -
       <a href="https://caliceesapere.it/responsabile" target="_blank" rel="noopener">Bere responsabile</a>
     </nav>
   </div>
-  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v3.06</span></div>
+  <div class="cs-foot-base"><span>© Calice e Sapere · strumento di studio indipendente</span><span>Quiz Sommelier v3.07</span></div>
 </footer>
 
 <script>
@@ -1664,21 +1665,21 @@ async function doRegister() {
   err.style.display = 'none'; ok.style.display = 'none';
   const errore = t => { err.textContent = t; err.style.display = 'block'; };
 
-  if (!username || !email || !pwd || !pwd2 || !code) return errore('Compila tutti i campi.');
+  if (!username || !email || !pwd || !pwd2 || (!code && !csIscrizioneLibera)) return errore('Compila tutti i campi.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return errore('Indirizzo email non valido.');
   if (pwd.length < 6) return errore('La password deve essere di almeno 6 caratteri.');
   if (pwd !== pwd2)   return errore('Le password non coincidono.');
 
   btn.disabled = true; btn.textContent = 'Registrazione…';
   // v2.93-2.94: il codice di accesso lo controlla il database (non è più scritto nella pagina)
-  try {
+  if (code) try {
     const rc = await fetch(SUPABASE_URL + '/rest/v1/rpc/verifica_codice_accesso', {
       method:'POST', headers: {'apikey': SUPABASE_KEY, 'Authorization':'Bearer ' + SUPABASE_KEY, 'Content-Type':'application/json'},
       body: JSON.stringify({p_codice: code})
     });
     if (rc.ok && (await rc.json()) !== true) {
       btn.disabled = false; btn.textContent = 'Registrati';
-      return errore('Codice di accesso non valido. Per riceverlo scrivi a sommelier@caliceesapere.it.');
+      return errore(csErroreCodice());
     }
   } catch (e) { /* in caso di problemi decide comunque il database alla registrazione */ }
 
@@ -1694,7 +1695,7 @@ async function doRegister() {
 
   const msg = data.error_description || data.msg || data.error;
   if (msg && !data.id && !data.user) {
-    if (/codice di accesso|database error saving new user/i.test(msg)) return errore('Codice di accesso non valido. Per riceverlo scrivi a sommelier@caliceesapere.it.');
+    if (/codice di accesso|database error saving new user/i.test(msg)) return errore(csErroreCodice());
     return errore(/already registered|already exists/i.test(msg) ? 'Esiste già un account con questa email.' : msg);
   }
   // Conferma email disattivata su Supabase: l'utente è già dentro
@@ -2229,12 +2230,12 @@ async function avviaEsame() {
   for (const [paese, db] of [['italia', DB_ITALIA], ['francia', DB_FRANCIA]]) {
     if (!db) continue;
     // Vitigni
-    const vitigniList = shuffle(Object.keys(db.vitigni || {}));
+    const vitigniList = shuffle(csGeoVoci(paese, 'vitigno', Object.keys(db.vitigni || {})));
     allGeo.push(...vitigniList.slice(0, nPerTipo).map(v => ({
       _src:'geo', _tipo:'vitigno', _paese:paese, _entita:v
     })));
     // Regioni (per domande su DOCG/areali)
-    const regioniList = shuffle(Object.keys(db.aree || {}).filter(r => {
+    const regioniList = shuffle(csGeoVoci(paese, 'area', Object.keys(db.aree || {})).filter(r => {
       const rd = db.aree[r];
       const sottozone = paese === 'italia'
         ? (rd.class || rd.docg || [])
@@ -3037,7 +3038,7 @@ async function loadProgressi() {
 let currentAdminTab = 'utenti';
 function adminTab(tab) {
   currentAdminTab = tab;
-  document.querySelectorAll('.admin-tab').forEach((t,i) =>
+  document.querySelectorAll('.admin-tabs .admin-tab').forEach((t,i) =>
     t.classList.toggle('active', ['utenti','statistiche','errori','competizioni','livelli'][i]===tab));
   loadAdmin(tab);
 }
@@ -3864,6 +3865,7 @@ function populateSelect() {
   else if (mode==='vitigno') keys=Object.keys(DB.vitigni).sort();
   else if (mode==='class') keys=Object.keys(allClass).sort();
   else if (mode==='classif') keys=Object.keys(DB_CLASSIF).sort();
+  keys=csGeoVoci(country, mode, keys);
   keys.forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=k; sel.appendChild(o); });
 }
 
@@ -3897,7 +3899,7 @@ function populateArealeSelect(reg) {
   const sel=document.getElementById('areale-select');
   sel.innerHTML='<option value="">— scegli areale —</option>';
   const areali=DB.aree[reg] && DB.aree[reg].areali ? Object.keys(DB.aree[reg].areali) : [];
-  areali.forEach(a=>{ const o=document.createElement('option'); o.value=a; o.textContent=a; sel.appendChild(o); });
+  csGeoAreali(areali).forEach(a=>{ const o=document.createElement('option'); o.value=a; o.textContent=a; sel.appendChild(o); });
 }
 
 function renderMain() {
@@ -4075,8 +4077,8 @@ function checkClass(){checked=true;let ok=true;currentOptions.regions.forEach((o
 // ── Francia: classificazioni ───────────────────
 function renderClassifQuiz(panel) {
   if(!selected){panel.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div>Seleziona una regione</div>';return;}
-  if(classifRegione!==selected){classifRegione=selected;classifDomande=shuffle([...DB_CLASSIF[selected]]);classifIndex=0;}
-  if(classifIndex>=classifDomande.length){classifDomande=shuffle([...DB_CLASSIF[selected]]);classifIndex=0;}
+  if(classifRegione!==selected){classifRegione=selected;classifDomande=shuffle(csGeoClassif(DB_CLASSIF[selected]));classifIndex=0;}
+  if(classifIndex>=classifDomande.length){classifDomande=shuffle(csGeoClassif(DB_CLASSIF[selected]));classifIndex=0;}
   const q=classifDomande[classifIndex];
   const opts=shuffle(q.opzioni.map(o=>({...o})));
   currentOptions={opts,tipo:q.tipo}; selectedOpts={cls:new Set()};
@@ -5607,7 +5609,7 @@ document.addEventListener('visibilitychange', () => {
     if (h && h.style.display !== 'none') csRenderHome();
   });
 });
-function csPronto() { return Promise.all([csCaricaDomande(), csCaricaStorico()]); }
+function csPronto() { return Promise.all([csCaricaDomande(), csCaricaStorico(), csLeggiAccesso()]); }
 
 // ── OGGI ──
 function csHome() { showScreen('home'); csRenderHome(); }
@@ -5713,6 +5715,7 @@ async function csRenderStudia() {
     <div class="cs-head"><span class="cs-eyebrow">Studiare il vino</span>
       <h1 class="cs-t">Undici tappe</h1>
       <p class="cs-sub">Le stesse del percorso sul sito, dalla vigna all'abbinamento. Puoi cominciare da quella che preferisci.</p></div>
+    ${csAvvisoGratis()}
     <div class="cs-tappe">${righe}${extra}</div>`;
 }
 function csApriTappa(idx) {
@@ -5733,6 +5736,7 @@ function csApriTappa(idx) {
       <h1 class="cs-t">${csE(t.nome)}</h1>
       <p style="margin:0;font-size:14px;color:#555">${cats.length} ${cats.length === 1 ? 'categoria' : 'categorie'} · ${tot} domande${geoOk ? ', più quelle per regione, vitigno e ' + (t.geo === 'italia' ? 'DOCG' : 'classificazione') : ''}</p>
       ${t.slug ? `<a class="cs-sito" href="https://caliceesapere.it/${t.slug}" target="_blank" rel="noopener">Leggi la tappa su Calice e Sapere ${CS_EXT}</a>` : ''}</div>
+    ${csAvvisoGratis()}
     ${cats.length > 1 ? `<button class="cs-btn-rosso" onclick='csAvviaTappa(${idxJ})'>Tutte le domande della tappa ${CS_FRECCIA}</button>` : ''}
     ${geoBtn ? `<section class="cs-sez"><span class="cs-lbl">Geografia</span><div class="cs-chips">${geoBtn}</div></section>` : ''}
     ${cats.length ? `<section class="cs-sez" style="gap:0"><div class="cs-sez-h" style="padding-bottom:4px"><span class="cs-lbl">Categorie</span><small>dalla più debole</small></div>
@@ -5896,7 +5900,7 @@ async function csProfilo() {
   showScreen('profilo');
   const el = document.getElementById('profilo-content');
   el.innerHTML = '<div class="cs-vuoto">Caricamento…</div>';
-  await csCaricaStorico(true);
+  await Promise.all([csCaricaStorico(true), csLeggiAccesso()]);
   const p = currentProfile || {};
   const pct = csStorico.nRisp ? Math.round(100 * csStorico.nOk / csStorico.nRisp) : 0;
   const CH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -5908,6 +5912,7 @@ async function csProfilo() {
     <nav class="cs-menu" aria-label="Profilo">
       <button onclick="showProgressi()"><span>I miei progressi</span>${CH}</button>
       ${p.ruolo === 'admin' ? `<button onclick="showAdmin()"><span>Pannello del docente</span><span style="display:flex;align-items:center;gap:8px"><small>solo docente</small>${CH}</span></button>` : ''}
+      ${csAccesso.pagamento && p.ruolo !== 'admin' ? `<button onclick="csApriSblocca()"><span>Il mio accesso</span><span style="display:flex;align-items:center;gap:8px"><small>${csAccesso.completo ? 'completo' : 'gratuito'}</small>${CH}</span></button>` : ''}
       <button onclick="csNovitaApri()"><span>Avvisi via email</span><span style="display:flex;align-items:center;gap:8px"><small id="cs-novita-stato">${csNovitaScelta() ? 'attivi' : 'non attivi'}</small>${CH}</span></button>
       <a href="https://caliceesapere.it" target="_blank" rel="noopener"><span>Vai a Calice e Sapere</span>${CH}</a>
       <button class="cs-esci" onclick="doLogout()">Esci</button>
@@ -6193,6 +6198,167 @@ async function csSalvaSegn(id) {
     document.getElementById('segn-s-' + id).value = stato;
     csAggiornaConteggiSegn();
   } else { ok.textContent = 'Non salvato, riprova'; ok.style.color = '#9e1830'; }
+}
+// ══════════════════════════════════════════════
+// v3.07 — ACCESSO COMPLETO E GRATUITO
+// L'interruttore sta nel database (config "pagamento") e si aziona dal pannello docente, scheda Accessi.
+// Da spento tutti hanno tutto. Da acceso, chi non ha un codice valido riceve dal database solo
+// le domande gratuite (20 per tappa); la geografia è limitata qui, a 20 voci per tipo di esercizio.
+// ══════════════════════════════════════════════
+const CS_GEO_GRATIS = 20;
+const CS_MAIL_CODICE = '<a href="mailto:sommelier@caliceesapere.it?subject=Accesso%20completo%20Quiz%20Sommelier">sommelier@caliceesapere.it</a>';
+let csAccesso = { pagamento: false, completo: true };
+let csAccessoP = null, csAccessoUid = null;
+function csLeggiAccesso(forza) {
+  const uid = currentUser && currentUser.id;
+  if (csAccessoP && csAccessoUid === uid && !forza) return csAccessoP;
+  csAccessoUid = uid;
+  csAccessoP = sbRpc('mio_accesso').then(a => { csAccesso = a; return a; })
+    .catch(e => { console.warn('Tipo di accesso non letto', e); csAccessoP = null; return csAccesso; });
+  return csAccessoP;
+}
+function csLimitato() { return !!(csAccesso.pagamento && !csAccesso.completo); }
+// Scelta stabile: ordina per un'impronta del nome, così le voci gratuite sono sempre le stesse
+function csImpronta(t) { let h = 5381; for (const c of String(t)) h = ((h << 5) + h + c.codePointAt(0)) >>> 0; return h; }
+function csPrimi(lista, n) { return [...lista].sort((a, b) => csImpronta(a) - csImpronta(b) || (a < b ? -1 : 1)).slice(0, n); }
+function csGeoVoci(paese, m, voci) {
+  if (!csLimitato() || m === 'classif' || voci.length <= CS_GEO_GRATIS) return voci;
+  const ok = new Set(csPrimi(voci, CS_GEO_GRATIS));
+  return voci.filter(v => ok.has(v));
+}
+// Francia, regioni: 20 in tutto fra regioni e areali
+function csGeoAreali(areali) {
+  if (!csLimitato() || !DB || !DB.aree) return areali;
+  const tutti = Object.values(DB.aree).flatMap(x => Object.keys(x.areali || {}));
+  const ok = new Set(csPrimi(tutti, Math.max(0, CS_GEO_GRATIS - Object.keys(DB.aree).length)));
+  return areali.filter(a => ok.has(a));
+}
+function csGeoClassif(domande) { return csLimitato() ? domande.slice(0, Math.floor(CS_GEO_GRATIS / Object.keys(DB_CLASSIF).length)) : [...domande]; }
+
+function csAvvisoGratis() {
+  if (!csLimitato()) return '';
+  return `<section style="border:1px solid var(--border-light);padding:1rem 1.1rem;margin:0 0 1rem"><span class="cs-lbl" style="color:var(--rosso)">Versione gratuita</span>
+    <p style="font-size:14.5px;line-height:1.5;margin:.35rem 0 .8rem">Hai 20 domande per ogni tappa, da rifare quando vuoi. Con l'accesso completo si aprono tutte le altre.</p>
+    <button class="btn" onclick="csApriSblocca()">Sblocca tutte le domande</button></section>`;
+}
+function csApriSblocca(motivo) {
+  if (!csLimitato()) return apriModal('Il mio accesso', '<p style="font-size:14.5px;line-height:1.6;margin:0">Hai l\'accesso completo: tutte le domande sono aperte.</p>');
+  apriModal('Accesso completo', `
+    ${motivo ? `<p style="font-size:14.5px;line-height:1.6;margin:0 0 .8rem"><strong>${csE(motivo)}</strong></p>` : ''}
+    <p style="font-size:14.5px;line-height:1.6;margin:0 0 1rem">Hai già un codice personale? Scrivilo qui. Per averlo scrivi a ${CS_MAIL_CODICE}.</p>
+    <form onsubmit="csRiscatta(event)"><label for="cs-cod" class="cs-lbl" style="display:block;margin-bottom:6px">Codice personale</label>
+      <div style="border:1px solid #888"><input type="text" id="cs-cod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CS-XXXX-XXXX" style="width:100%;min-height:46px;font-size:16px;padding:0 12px;box-sizing:border-box"></div>
+      <p id="cs-cod-err" role="alert" style="display:none;font-size:13.5px;color:var(--red-text);margin:.6rem 0 0"></p>
+      <button type="submit" class="btn primary" id="cs-cod-btn" style="margin-top:.9rem">Attiva</button></form>`);
+}
+async function csRiscatta(e) {
+  e.preventDefault();
+  const b = document.getElementById('cs-cod-btn'), err = document.getElementById('cs-cod-err');
+  const cod = document.getElementById('cs-cod').value.trim();
+  const no = t => { err.textContent = t; err.style.display = 'block'; b.disabled = false; };
+  err.style.display = 'none';
+  if (!cod) return no('Scrivi il codice.');
+  b.disabled = true;
+  try {
+    const x = await sbRpc('riscatta_codice', { p_codice: cod });
+    if (!x.ok) return no('Codice non valido o già usato.');
+    await qsCacheSvuota();
+    document.getElementById('modal-body').innerHTML = '<p style="font-size:14.5px;margin:0">Fatto, hai l\'accesso completo. Carico tutte le domande…</p>';
+    setTimeout(() => window.location.reload(), 1200);
+  } catch (x) { no('Non sono riuscito ad attivarlo. Riprova.'); }
+}
+// Gara: usa domande di tutto il programma, uguali per tutti
+const _csAvviaCompetizione = avviaCompetizione;
+avviaCompetizione = async function (id) {
+  await csLeggiAccesso(true);
+  if (csLimitato()) return csApriSblocca("Le gare usano tutte le domande: per partecipare serve l'accesso completo.");
+  return _csAvviaCompetizione(id);
+};
+// A fine sessione, invito a sbloccare
+const _csRiepilogo307 = renderRiepilogo;
+renderRiepilogo = function (panel) { _csRiepilogo307(panel); if (csLimitato()) panel.insertAdjacentHTML('beforeend', csAvvisoGratis()); };
+const _csLogout307 = doLogout;
+doLogout = async function () { csAccessoP = null; csAccesso = { pagamento: false, completo: true }; return _csLogout307(); };
+
+// ── Registrazione: a pagamento attivo il codice è facoltativo ──
+let csIscrizioneLibera = false;
+function csErroreCodice() {
+  return csIscrizioneLibera ? 'Codice non valido o già usato. Puoi anche lasciare il campo vuoto e iscriverti alla versione gratuita.'
+    : 'Codice di accesso non valido. Per riceverlo scrivi a sommelier@caliceesapere.it.';
+}
+async function csPreparaIscrizione() {
+  try {
+    const x = await fetch(SUPABASE_URL + '/rest/v1/rpc/pagamento_attivo', { method: 'POST', headers: sbHeaders(null), body: '{}' });
+    csIscrizioneLibera = x.ok && (await x.json()) === true;
+  } catch (e) { csIscrizioneLibera = false; }
+  if (!csIscrizioneLibera) return;
+  document.getElementById('reg-code-lab').textContent = 'Codice personale (facoltativo)';
+  document.getElementById('reg-code').placeholder = 'CS-XXXX-XXXX';
+  document.getElementById('reg-code-hint').innerHTML = `Senza codice ti iscrivi alla versione gratuita: tutte le funzioni e 20 domande per tappa. Per l'accesso completo scrivi a ${CS_MAIL_CODICE}; il codice puoi aggiungerlo anche dopo, dal Profilo.`;
+}
+const _csShow307 = showScreen;
+showScreen = function (n) { _csShow307(n); if (n === 'register') csPreparaIscrizione(); };
+
+// ── Pannello del docente: scheda Accessi ──
+const _csAdminTab307 = adminTab;
+adminTab = function (tab) {
+  const b = document.getElementById('adm-tab-accessi');
+  if (tab !== 'accessi') { b.classList.remove('active'); return _csAdminTab307(tab); }
+  currentAdminTab = tab;
+  document.querySelectorAll('.admin-tabs .admin-tab').forEach(t => t.classList.remove('active'));
+  b.classList.add('active');
+  return csAdminAccessi();
+};
+let csNuoviCodici = [];
+const csCodBello = c => /^CS.{8}$/.test(c) ? c.replace(/^CS(.{4})(.{4})$/, 'CS-$1-$2') : c;
+async function csAdminAccessi() {
+  const el = document.getElementById('admin-body');
+  let a;
+  try { a = await sbRpc('admin_accessi'); }
+  catch (e) { console.error(e); el.innerHTML = '<p class="cs-vuoto">Non riesco a leggere i dati. Riprova tra poco.</p>'; return; }
+  const on = a.pagamento, compl = a.utenti.filter(u => u.completo).length;
+  const box = 'border:1px solid var(--border);padding:16px;margin-bottom:18px';
+  const p = 'font-size:14px;line-height:1.55;margin:.4rem 0 .9rem';
+  el.innerHTML = `
+    <section style="${box}"><span class="cs-lbl">Modalità a pagamento</span>
+      <h3 style="font-size:20px;margin:.3rem 0 0;color:${on ? 'var(--green-text)' : 'inherit'}">${on ? 'Attiva' : 'Spenta'}</h3>
+      <p style="${p}">${on ? `Chi ha un codice valido vede tutto, gli altri ${a.n_gratis} domande (20 per tappa). Ci si iscrive anche senza codice.` : 'Tutti gli iscritti vedono tutto e per iscriversi serve il codice.'}<br>${compl} con accesso completo · ${a.utenti.length - compl} ${on ? '' : 'che diventerebbero '}gratuiti</p>
+      <button class="btn ${on ? '' : 'primary'}" onclick="csPagamento(${!on}, ${a.utenti.length - compl})">${on ? 'Spegni' : 'Attiva la modalità a pagamento'}</button></section>
+    ${a.universali.map(c => `<section style="${box}"><span class="cs-lbl">Codice uguale per tutti</span>
+      <h3 style="font-size:18px;margin:.3rem 0 0">${csE(c.codice)}</h3>
+      <p style="${p}">Lo usano ${c.utenti} iscritti. ${c.attivo ? 'Vale come pagato' + (on ? ', ma non è più accettato per nuove iscrizioni.' : '. Quando attivi il pagamento chi lo ha già lo conserva, ma non vale più per nuove iscrizioni.') : 'Non dà più accesso completo.'}</p>
+      <button class="btn" onclick="csCodiceAttivo(${csJ(c.codice)}, ${!c.attivo}, ${c.utenti})">${c.attivo ? "Togli l'accesso completo a chi lo usa" : 'Ridai accesso completo'}</button></section>`).join('')}
+    <section style="${box}"><span class="cs-lbl">Codici personali</span>
+      <p style="${p}">Ognuno vale per un solo iscritto. Lo inserisce alla registrazione o dal Profilo.</p>
+      <div class="cs-chips" style="align-items:center"><input type="number" id="acc-n" min="1" max="50" value="1" aria-label="Quanti codici" style="width:76px;min-height:44px;font-size:16px">
+        <input type="text" id="acc-nota" maxlength="120" placeholder="Per chi (facoltativo)" aria-label="Per chi" style="flex:1;min-width:150px;min-height:44px;font-size:16px">
+        <button class="btn primary" onclick="csGeneraCodici()">Crea</button></div>
+      ${csNuoviCodici.length ? `<div style="background:var(--bg-secondary);padding:12px;margin-top:12px"><small>Appena creati</small><pre style="font-size:17px;margin:.4rem 0;white-space:pre-wrap;user-select:all">${csNuoviCodici.map(csCodBello).join('\n')}</pre><button class="btn-sm" onclick="navigator.clipboard.writeText(csNuoviCodici.map(csCodBello).join('\\n')).then(()=>this.textContent='Copiato')">Copia</button></div>` : ''}
+      ${a.personali.length ? `<div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>Codice</th><th>Per chi</th><th>Stato</th><th></th></tr></thead><tbody>${a.personali.map(c => `<tr><td style="white-space:nowrap"><strong>${csCodBello(csE(c.codice))}</strong></td><td>${csE(c.nota || '—')}</td><td>${!c.attivo ? 'Disattivato' : c.usato ? 'Usato da ' + csE(c.usato_da || '—') : 'Libero'}</td><td><button class="btn-sm" onclick="csCodiceAttivo(${csJ(c.codice)}, ${!c.attivo}, ${c.usato ? 1 : 0})">${c.attivo ? 'Disattiva' : 'Riattiva'}</button></td></tr>`).join('')}</tbody></table></div>` : ''}</section>
+    <section><span class="cs-lbl">Iscritti</span><div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Username</th><th>Accesso</th><th></th></tr></thead><tbody>${a.utenti.map(u => `<tr><td><strong>${csE(u.username)}</strong></td><td style="white-space:nowrap">${u.completo ? 'Completo' : 'Gratuito'}${u.codice ? `<br><small>${u.personale ? 'codice personale' : csE(u.codice)}</small>` : ''}</td><td><button class="btn-sm" onclick="csPiano(${csJ(u.id)}, ${!u.completo}, ${csJ(u.username)})">${u.completo ? 'Passa a gratuito' : 'Dai accesso completo'}</button></td></tr>`).join('')}</tbody></table></div></section>`;
+}
+async function csAzioneAccessi(f, par) {
+  try { const x = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + f, { method: 'POST', headers: sbHeaders(authToken), body: JSON.stringify(par) }); if (!x.ok) throw new Error(await x.text()); }
+  catch (e) { console.error(e); alert('Non riuscito, riprova.'); }
+  return csAdminAccessi();
+}
+function csPagamento(on, gratuiti) {
+  if (!confirm(on ? `Attivare la modalità a pagamento? ${gratuiti} iscritti senza codice valido passano subito a 20 domande per tappa, e ci si potrà iscrivere anche senza codice.` : 'Spegnere la modalità a pagamento? Tutti tornano a vedere tutto e per iscriversi serve di nuovo il codice.')) return;
+  return csAzioneAccessi('admin_pagamento', { p_attivo: on });
+}
+function csCodiceAttivo(c, on, utenti) {
+  if (!on && utenti && !confirm(`${utenti === 1 ? "L'iscritto che lo usa" : 'I ' + utenti + ' iscritti che lo usano'} passerà alla versione gratuita quando la modalità a pagamento è attiva. Continuare?`)) return;
+  return csAzioneAccessi('admin_codice_attivo', { p_codice: c, p_attivo: on });
+}
+function csPiano(id, completo, nome) {
+  if (!completo && !confirm(`Passare ${nome} alla versione gratuita?`)) return;
+  return csAzioneAccessi('admin_piano_utente', { p_user: id, p_completo: completo });
+}
+async function csGeneraCodici() {
+  const n = parseInt(document.getElementById('acc-n').value, 10), nota = document.getElementById('acc-nota').value.trim();
+  if (!(n >= 1 && n <= 50)) return alert('Da 1 a 50 codici per volta.');
+  try { csNuoviCodici = await sbRpc('admin_genera_codici', { p_quanti: n, p_nota: nota }); } catch (e) { console.error(e); alert('Non riuscito, riprova.'); }
+  return csAdminAccessi();
 }
 </script>
 </body>
